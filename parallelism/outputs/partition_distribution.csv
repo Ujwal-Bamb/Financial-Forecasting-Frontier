@@ -1,0 +1,16 @@
+scenario,num_partitions,partition_id,record_count
+initial_csv_read,1,0,4521
+repartition_4,4,0,1130
+repartition_4,4,1,1131
+repartition_4,4,2,1130
+repartition_4,4,3,1130
+repartition_8,8,0,565
+repartition_8,8,1,565
+repartition_8,8,2,566
+repartition_8,8,3,565
+repartition_8,8,4,565
+repartition_8,8,5,565
+repartition_8,8,6,565
+repartition_8,8,7,565
+coalesce_8_to_2,2,0,2261
+coalesce_8_to_2,2,1,2260

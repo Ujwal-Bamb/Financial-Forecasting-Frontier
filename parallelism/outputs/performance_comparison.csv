@@ -1,0 +1,8 @@
+scenario,operation,partitions,cached,rows,data_size_kb,spark_version,os,median_sec,min_sec,max_sec
+repartition_1_groupby_uncached,repartition + groupBy,1,False,4521,366.74,4.3.0,Windows-11-10.0.26300-SP0,0.9698,0.5875,1.3702
+repartition_2_groupby_uncached,repartition + groupBy,2,False,4521,366.74,4.3.0,Windows-11-10.0.26300-SP0,2.8916,1.3953,13.6542
+repartition_4_groupby_uncached,repartition + groupBy,4,False,4521,366.74,4.3.0,Windows-11-10.0.26300-SP0,3.9067,1.272,11.5365
+repartition_8_groupby_uncached,repartition + groupBy,8,False,4521,366.74,4.3.0,Windows-11-10.0.26300-SP0,4.7435,1.0239,6.4979
+coalesce_8_to_2_cached,coalesce + groupBy,2,True,4521,366.74,4.3.0,Windows-11-10.0.26300-SP0,0.4422,0.3481,0.7282
+repartition_4_filter_groupby_cached,filter + groupBy,4,True,4521,366.74,4.3.0,Windows-11-10.0.26300-SP0,0.8632,0.4331,1.1017
+repartition_4_filter_groupby_uncached,filter + groupBy,4,False,4521,366.74,4.3.0,Windows-11-10.0.26300-SP0,0.5244,0.3778,0.6459

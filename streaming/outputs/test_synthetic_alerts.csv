@@ -1,0 +1,3 @@
+transaction_id,customer_id,transaction_amount,city,channel,merchant_category,event_time,alert_type
+SYNTH-TXN-101-00003,SYNTH-CUST-1049,39370.95,Hyderabad,pos_terminal,travel,2026-12-11 15:30:48,SYNTHETIC_HIGH_VALUE_DEMO_ALERT
+SYNTH-TXN-101-00011,SYNTH-CUST-1118,31070.13,Mumbai,atm,groceries,2026-12-11 15:32:56,SYNTHETIC_HIGH_VALUE_DEMO_ALERT

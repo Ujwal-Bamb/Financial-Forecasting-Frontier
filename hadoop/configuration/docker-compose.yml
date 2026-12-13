@@ -1,0 +1,64 @@
+services:
+  namenode:
+    image: apache/hadoop:3.3.6
+    container_name: bank-namenode
+    hostname: namenode
+    command: ["bash", "-c", "mkdir -p /opt/hadoop/data/nameNode && if [ ! -d /opt/hadoop/data/nameNode/current ]; then hdfs namenode -format -force -nonInteractive; fi && hdfs namenode"]
+    ports:
+      - "9870:9870"
+      - "9000:9000"
+    volumes:
+      - namenode_data:/opt/hadoop/data/nameNode
+      - ./core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ../../data/raw:/data/raw:ro
+    environment:
+      - ENSURE_NAMENODE_DIR=/opt/hadoop/data/nameNode
+    networks:
+      - bigdata-net
+
+  datanode:
+    image: apache/hadoop:3.3.6
+    container_name: bank-datanode
+    hostname: datanode
+    command: ["bash", "-c", "mkdir -p /opt/hadoop/data/dataNode && hdfs datanode"]
+    depends_on:
+      - namenode
+    ports:
+      - "9864:9864"
+    volumes:
+      - datanode_data:/opt/hadoop/data/dataNode
+      - ./core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    networks:
+      - bigdata-net
+
+  hiveserver2:
+    image: apache/hive:4.0.0
+    container_name: bank-hiveserver2
+    hostname: hiveserver2
+    depends_on:
+      - namenode
+      - datanode
+    ports:
+      - "10000:10000"
+      - "10002:10002"
+    environment:
+      - SERVICE_NAME=hiveserver2
+      - HIVE_CUSTOM_CONF_DIR=/opt/hive/custom-conf
+    volumes:
+      - hive_warehouse:/opt/hive/data/warehouse
+      - ./core-site.xml:/opt/hive/custom-conf/core-site.xml:ro
+      - ./hdfs-site.xml:/opt/hive/custom-conf/hdfs-site.xml:ro
+      - ../../hive/sql:/hive/sql:ro
+    networks:
+      - bigdata-net
+
+volumes:
+  namenode_data:
+  datanode_data:
+  hive_warehouse:
+
+networks:
+  bigdata-net:
+    driver: bridge

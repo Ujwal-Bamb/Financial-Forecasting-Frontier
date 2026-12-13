@@ -1,0 +1,18 @@
+1. Top 5 Age Groups by Loan Counts (binary housing/loan flags):
+age_decade  total_clients  clients_with_any_loan  housing_loans  personal_loans
+     30-39           1808                   1237           1150             271
+     40-49           1203                    791            726             184
+     50-59            854                    479            376             160
+     20-29            478                    305            282              68
+     60-69            113                     30             23               8
+
+2. Concurrent Spark Tasks Completed: job_groups=12, edu_groups=8
+
+3. Partitioned Logistic Regression (4 train partitions, 2 test partitions) ROC-AUC: 0.7130
+
+4. Resource Monitoring (psutil):
+                    stage  elapsed_sec  system_cpu_pct  process_rss_mb  system_mem_pct
+                  startup        0.000            86.0           92.58            91.0
+data_loaded_repartition_4       45.694            89.7           13.89            90.0
+    concurrent_tasks_done       64.904           100.0           14.01            90.3
+partitioned_model_trained      119.470           100.0           10.55            92.1

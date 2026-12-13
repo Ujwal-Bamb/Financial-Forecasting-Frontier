@@ -1,0 +1,62 @@
+1. Clients with balance > 1000: 1481 / 4521
+
+2. Quarter Counts:
+quarter  count
+     Q1    419
+     Q2   2222
+     Q3   1391
+     Q4    489
+
+3. Job Avg Balance & Median Age:
+          job  count  avg_balance  median_age
+      retired    230      2319.19          59
+    housemaid    112      2083.80          49
+   management    969      1766.93          38
+ entrepreneur    168      1645.13          41
+      student     84      1543.82          26
+      unknown     38      1501.71          49
+self-employed    183      1392.41          40
+   technician    768      1331.00          38
+       admin.    478      1226.74          38
+     services    417      1103.96          37
+   unemployed    128      1089.42          41
+  blue-collar    946      1085.16          39
+
+4. UDF age_group Counts:
+age_group  count
+    30-60   3912
+      <30    482
+      >60    127
+
+5. Top 3 Professions by Default Rate:
+          job  total  defaults  default_rate_pct
+ entrepreneur    168         7              4.17
+   unemployed    128         3              2.34
+self-employed    183         4              2.19
+
+6. String Manipulation Sample:
+        job marital         job_marital  contact contact_upper
+ unemployed married  unemployed_married cellular      CELLULAR
+   services married    services_married cellular      CELLULAR
+ management  single   management_single cellular      CELLULAR
+ management married  management_married  unknown       UNKNOWN
+blue-collar married blue-collar_married  unknown       UNKNOWN
+
+7. Correlation(age, balance): 0.0838
+
+8a. Credit Default Proportion:
+default  count   pct
+     no   4445 98.32
+    yes     76  1.68
+
+8b. Contact Method Success Rate:
+  contact  total  subscribed  success_rate_pct
+telephone    301          44             14.62
+ cellular   2896         416             14.36
+  unknown   1324          61              4.61
+
+9. Spark SQL Avg Balance by age_group:
+age_group  clients  avg_balance
+      >60      127      2676.35
+    30-60     3912      1426.88
+      <30      482      1058.10

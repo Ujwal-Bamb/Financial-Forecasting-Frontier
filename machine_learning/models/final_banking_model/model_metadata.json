@@ -1,0 +1,13 @@
+{
+  "selected_model": "Logistic Regression (Tuned)",
+  "spark_version": "4.3.0",
+  "spark_save_status": "WINDOWS_NATIVEIO_BLOCKED: Py4JJavaError",
+  "leakage_safe": true,
+  "excluded_features": [
+    "duration"
+  ],
+  "class_weights": {
+    "0.0": 0.566274388355528,
+    "1.0": 4.272196261682243
+  }
+}

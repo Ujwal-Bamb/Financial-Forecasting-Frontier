@@ -1,0 +1,13 @@
+job,count,avg_balance,avg_duration_sec
+housemaid,6,3258.67,258.17
+student,7,2395.0,244.29
+admin.,37,1780.81,195.0
+management,55,1780.76,281.04
+self-employed,16,1548.0,380.56
+retired,15,1324.0,218.8
+services,26,1316.73,163.46
+technician,57,1275.32,240.88
+entrepreneur,10,1174.7,418.6
+unknown,3,1136.0,155.33
+blue-collar,59,1030.31,326.2
+unemployed,9,813.67,201.67

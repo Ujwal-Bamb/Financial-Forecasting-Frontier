@@ -1,0 +1,5 @@
+stage,elapsed_sec,system_cpu_pct,process_rss_mb,system_mem_pct
+startup,0.0,86.0,92.58,91.0
+data_loaded_repartition_4,45.694,89.7,13.89,90.0
+concurrent_tasks_done,64.904,100.0,14.01,90.3
+partitioned_model_trained,119.47,100.0,10.55,92.1

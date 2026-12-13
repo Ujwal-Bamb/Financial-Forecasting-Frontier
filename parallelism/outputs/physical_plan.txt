@@ -1,0 +1,46 @@
+== Parsed Logical Plan ==
+'Sort ['customers DESC NULLS LAST], true
++- Aggregate [job#18, y#33], [job#18, y#33, count(1) AS customers#743L, round(avg(balance#22), 2) AS avg_balance#744]
+   +- Repartition 4, true
+      +- Relation [age#17,job#18,marital#19,education#20,default#21,balance#22,housing#23,loan#24,contact#25,day#26,month#27,duration#28,campaign#29,pdays#30,previous#31,poutcome#32,y#33] csv
+
+== Analyzed Logical Plan ==
+job: string, y: string, customers: bigint, avg_balance: double
+Sort [customers#743L DESC NULLS LAST], true
++- Aggregate [job#18, y#33], [job#18, y#33, count(1) AS customers#743L, round(avg(balance#22), 2) AS avg_balance#744]
+   +- Repartition 4, true
+      +- Relation [age#17,job#18,marital#19,education#20,default#21,balance#22,housing#23,loan#24,contact#25,day#26,month#27,duration#28,campaign#29,pdays#30,previous#31,poutcome#32,y#33] csv
+
+== Optimized Logical Plan ==
+Sort [customers#743L DESC NULLS LAST], true
++- Aggregate [job#18, y#33], [job#18, y#33, count(1) AS customers#743L, round(avg(balance#22), 2) AS avg_balance#744]
+   +- Project [job#18, balance#22, y#33]
+      +- InMemoryRelation [age#17, job#18, marital#19, education#20, default#21, balance#22, housing#23, loan#24, contact#25, day#26, month#27, duration#28, campaign#29, pdays#30, previous#31, poutcome#32, y#33], StorageLevel(disk, memory, deserialized, 1 replicas)
+            +- AdaptiveSparkPlan isFinalPlan=true
+               +- == Final Plan ==
+                  ResultQueryStage 1
+                  +- ShuffleQueryStage 0
+                     +- Exchange RoundRobinPartitioning(4), REPARTITION_BY_NUM, [plan_id=536]
+                        +- FileScan csv [age#17,job#18,marital#19,education#20,default#21,balance#22,housing#23,loan#24,contact#25,day#26,month#27,duration#28,campaign#29,pdays#30,previous#31,poutcome#32,y#33] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Almabetter/Projects/Financial Forecasting Frontier/data/raw/b..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<age:int,job:string,marital:string,education:string,default:string,balance:int,housing:stri...
+               +- == Initial Plan ==
+                  Exchange RoundRobinPartitioning(4), REPARTITION_BY_NUM, [plan_id=536]
+                  +- FileScan csv [age#17,job#18,marital#19,education#20,default#21,balance#22,housing#23,loan#24,contact#25,day#26,month#27,duration#28,campaign#29,pdays#30,previous#31,poutcome#32,y#33] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Almabetter/Projects/Financial Forecasting Frontier/data/raw/b..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<age:int,job:string,marital:string,education:string,default:string,balance:int,housing:stri...
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- Sort [customers#743L DESC NULLS LAST], true, 0
+   +- Exchange rangepartitioning(customers#743L DESC NULLS LAST, 4), ENSURE_REQUIREMENTS, [plan_id=608]
+      +- HashAggregate(keys=[job#18, y#33], functions=[count(1), avg(balance#22)], output=[job#18, y#33, customers#743L, avg_balance#744])
+         +- Exchange hashpartitioning(job#18, y#33, 4), ENSURE_REQUIREMENTS, [plan_id=605]
+            +- HashAggregate(keys=[job#18, y#33], functions=[partial_count(1), partial_avg(balance#22)], output=[job#18, y#33, count#1022L, sum#1023, count#1024L])
+               +- InMemoryTableScan [job#18, balance#22, y#33]
+                     +- InMemoryRelation [age#17, job#18, marital#19, education#20, default#21, balance#22, housing#23, loan#24, contact#25, day#26, month#27, duration#28, campaign#29, pdays#30, previous#31, poutcome#32, y#33], StorageLevel(disk, memory, deserialized, 1 replicas)
+                           +- AdaptiveSparkPlan isFinalPlan=true
+                              +- == Final Plan ==
+                                 ResultQueryStage 1
+                                 +- ShuffleQueryStage 0
+                                    +- Exchange RoundRobinPartitioning(4), REPARTITION_BY_NUM, [plan_id=536]
+                                       +- FileScan csv [age#17,job#18,marital#19,education#20,default#21,balance#22,housing#23,loan#24,contact#25,day#26,month#27,duration#28,campaign#29,pdays#30,previous#31,poutcome#32,y#33] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Almabetter/Projects/Financial Forecasting Frontier/data/raw/b..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<age:int,job:string,marital:string,education:string,default:string,balance:int,housing:stri...
+                              +- == Initial Plan ==
+                                 Exchange RoundRobinPartitioning(4), REPARTITION_BY_NUM, [plan_id=536]
+                                 +- FileScan csv [age#17,job#18,marital#19,education#20,default#21,balance#22,housing#23,loan#24,contact#25,day#26,month#27,duration#28,campaign#29,pdays#30,previous#31,poutcome#32,y#33] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[file:/C:/Almabetter/Projects/Financial Forecasting Frontier/data/raw/b..., PartitionFilters: [], PushedFilters: [], ReadSchema: struct<age:int,job:string,marital:string,education:string,default:string,balance:int,housing:stri...
