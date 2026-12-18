@@ -2,7 +2,7 @@
 Official Spark EDA Tasks (Part 2 Gap Completion).
 
 Implements and verifies all official questions from 'Exploratory Data Analysis (EDA) with Spark.docx'
-that were not explicitly covered in banking_spark_eda.ipynb:
+that were not explicitly covered in Exploratory_Data_Analysis_with_Apache_Spark.ipynb:
 - Balance filtering (> 1000)
 - Quarter extraction (Q1-Q4) from 'month'
 - GroupBy job: avg balance & median age (percentile_approx)

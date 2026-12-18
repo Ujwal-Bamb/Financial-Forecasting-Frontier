@@ -1,6 +1,6 @@
 # Exploratory Data Analysis (EDA) Findings
 
-**Notebook:** `spark/notebooks/banking_spark_eda.ipynb`
+**Notebook:** `spark/notebooks/Exploratory_Data_Analysis_with_Apache_Spark.ipynb`
 **Supplementary Script:** `spark/scripts/spark_eda_tasks.py` (`spark/outputs/eda_results.txt`)
 **Engine:** Apache Spark `4.3.0` (PySpark)
 **Dataset:** `data/raw/bank.csv` (4,521 rows x 17 columns; read from the validated local CSV path, as Phase 1 HDFS/Hive containers were not started)

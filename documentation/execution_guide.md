@@ -31,7 +31,7 @@ docker exec bank-hiveserver2 beeline -u "jdbc:hive2://localhost:10000" -f /tmp/q
 ### Part 2 — Spark EDA
 
 ```powershell
-X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\spark\notebooks\banking_spark_eda.ipynb --ExecutePreprocessor.kernel_name=banking_venv_x
+X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\spark\notebooks\Exploratory_Data_Analysis_with_Apache_Spark.ipynb --ExecutePreprocessor.kernel_name=banking_venv_x
 X:\.venv\Scripts\python.exe X:\spark\scripts\spark_eda_tasks.py
 ```
 
@@ -39,7 +39,7 @@ X:\.venv\Scripts\python.exe X:\spark\scripts\spark_eda_tasks.py
 
 ```powershell
 X:\.venv\Scripts\python.exe X:\spark\scripts\data_preprocessing.py
-X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\machine_learning\notebooks\banking_ml.ipynb --ExecutePreprocessor.kernel_name=banking_venv_x --ExecutePreprocessor.timeout=600
+X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\machine_learning\notebooks\Predictive_Modeling_for_Banking_Trends.ipynb --ExecutePreprocessor.kernel_name=banking_venv_x --ExecutePreprocessor.timeout=600
 
 # Live Spark PipelineModel persistence and standalone inference in Linux Docker
 docker run --rm -v "C:\Almabetter\Projects\Financial Forecasting Frontier:/workspace" -w /workspace banking-spark:4.3.0-python3.11 python /workspace/machine_learning/predict_customer.py
@@ -51,7 +51,7 @@ docker run --rm -v "C:\Almabetter\Projects\Financial Forecasting Frontier:/works
 X:\.venv\Scripts\python.exe X:\parallelism\scripts\partition_analysis.py
 X:\.venv\Scripts\python.exe X:\parallelism\scripts\performance_comparison.py
 X:\.venv\Scripts\python.exe X:\parallelism\scripts\parallelism_tasks.py
-X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\parallelism\notebooks\data_parallelism_experiment.ipynb --ExecutePreprocessor.kernel_name=banking_venv_x
+X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\parallelism\notebooks\Efficient_Data_Handling_through_Data_Parallelism.ipynb --ExecutePreprocessor.kernel_name=banking_venv_x
 ```
 
 ### Part 5 — Real-Time Streaming
@@ -60,7 +60,7 @@ X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\pa
 # Windows micro-batch verification
 X:\.venv\Scripts\python.exe X:\streaming\scripts\test_streaming.py
 X:\.venv\Scripts\python.exe X:\streaming\scripts\bank_chunk_stream_simulator.py
-X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\streaming\notebooks\banking_streaming_demo.ipynb --ExecutePreprocessor.kernel_name=banking_venv_x
+X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\streaming\notebooks\Real_Time_Transaction_Analysis.ipynb --ExecutePreprocessor.kernel_name=banking_venv_x
 
 # Genuine Structured Streaming + 22-stage ML scoring in Linux Docker
 docker run --rm -v "C:\Almabetter\Projects\Financial Forecasting Frontier:/workspace" -w /workspace -e SPARK_LOCAL_IP=127.0.0.1 -e SPARK_LOCAL_HOSTNAME=localhost banking-spark:4.3.0-python3.11 python /workspace/streaming/scripts/streaming_processor.py --input-dir /workspace/data/streaming/bank_chunks --checkpoint-dir /workspace/data/streaming/checkpoints

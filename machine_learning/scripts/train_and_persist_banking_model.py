@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 # Reproduce the leakage-safe Logistic Regression tuning workflow from
-# machine_learning/notebooks/banking_ml.ipynb (cells 3, 5, 14, 20).
+# machine_learning/notebooks/Predictive_Modeling_for_Banking_Trends.ipynb (cells 3, 5, 14, 20).
 
 os.environ["SPARK_LOCAL_IP"] = "127.0.0.1"
 os.environ["SPARK_LOCAL_HOSTNAME"] = "localhost"

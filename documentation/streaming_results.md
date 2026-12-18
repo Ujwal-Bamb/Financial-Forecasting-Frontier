@@ -1,7 +1,7 @@
 # Spark Structured Streaming Results and Verification Report
 
 **Scripts:** `streaming/scripts/bank_chunk_stream_simulator.py`, `streaming/scripts/streaming_processor.py`, `streaming/scripts/test_streaming.py`
-**Notebook:** `streaming/notebooks/banking_streaming_demo.ipynb` (`12` cells, `6` code cells, `0` errors)
+**Notebook:** `streaming/notebooks/Real_Time_Transaction_Analysis.ipynb` (`12` cells, `6` code cells, `0` errors)
 **Important Note:** Source records come from sequential chunks of `data/raw/bank.csv` (`3` chunks × `100` rows = `300` rows). Because `bank.csv` has no original transaction timestamps, `event_timestamp` is **simulated** (`2`-second intervals starting `2026-12-11T12:00:00Z`). Predictions are **term-deposit subscription predictions (`yes` / `no`)**, not fraud detection.
 
 ## 1. Environment and Configuration

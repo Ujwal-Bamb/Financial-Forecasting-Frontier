@@ -35,14 +35,14 @@ See [System Architecture](architecture.md) for the Mermaid architecture diagram 
 
 ## 6. Spark EDA Findings
 
-Executed in `spark/notebooks/banking_spark_eda.ipynb` (`46` cells) and `spark/scripts/spark_eda_tasks.py` (`documentation/eda_findings.md`, 6 charts in `spark/outputs/`):
+Executed in `spark/notebooks/Exploratory_Data_Analysis_with_Apache_Spark.ipynb` (`46` cells) and `spark/scripts/spark_eda_tasks.py` (`documentation/eda_findings.md`, 6 charts in `spark/outputs/`):
 - `poutcome = success` converts at `64.34%` vs. `9.10%` for `unknown`.
 - `retired` (`23.48%`) and `student` (`22.62%`) convert highest; `blue-collar` (`7.29%`) lowest.
 - `1,481 / 4,521` clients have `balance > 1,000`; `corr(age, balance) = 0.0838`.
 
 ## 7. Spark ML Methodology and Results
 
-Executed in `machine_learning/notebooks/banking_ml.ipynb` (`45` cells, `15` code cells, `0` errors):
+Executed in `machine_learning/notebooks/Predictive_Modeling_for_Banking_Trends.ipynb` (`45` cells, `15` code cells, `0` errors):
 - **Leakage Prevention:** `duration` excluded from the primary pre-contact model (secondary leakage demo proved `duration` inflates ROC-AUC above `0.89`).
 - **Pipeline:** Stratified 80/20 split (`seed=42`), training-only balanced class weights, `Imputer` → `StringIndexer` → `OneHotEncoder` → `VectorAssembler` → `StandardScaler`.
 - **Tuned Test Metrics (`model_comparison.csv`, Spark `4.3.0`):**
@@ -53,14 +53,14 @@ Executed in `machine_learning/notebooks/banking_ml.ipynb` (`45` cells, `15` code
 
 ## 8. Data Parallelism Implementation and Results
 
-Executed in `parallelism/scripts/partition_analysis.py`, `performance_comparison.py`, `parallelism_tasks.py`, and `data_parallelism_experiment.ipynb` (`9` cells, `local[*]`):
+Executed in `parallelism/scripts/partition_analysis.py`, `performance_comparison.py`, `parallelism_tasks.py`, and `Efficient_Data_Handling_through_Data_Parallelism.ipynb` (`9` cells, `local[*]`):
 - `initial=1 (4,521)`, `repartition(4)`, `repartition(8)`, `coalesce(2)`.
 - `repartition_1` median `0.9698s` vs. `repartition_8` `4.7435s` (over-partitioning overhead on a 367 KB dataset); `coalesce_8_to_2_cached` `0.4422s`.
 - Partitioned Logistic Regression `ROC-AUC = 0.7130`; `psutil` CPU/memory logged in `parallelism/outputs/resource_monitoring.csv`.
 
 ## 9. Streaming Architecture and Limitations
 
-Standardized on sequential CSV chunks of `bank.csv` (`300` rows with simulated `event_timestamp`) in `streaming/scripts/bank_chunk_stream_simulator.py`, `streaming_processor.py`, `test_streaming.py`, and `banking_streaming_demo.ipynb` (`12` cells, `0` errors). In Linux Docker (`banking-spark:4.3.0-python3.11`), `streaming_processor.py` ran four independent checkpointed queries (`bank_1m` recovery, `bank_job_agg`, `bank_10s`, and `bank_predictions` reusing the `22`-stage `spark_pipeline_model`) plus a controlled late-event watermark demo (`numRowsDroppedByWatermark = 1`). Live `readStream` checkpointing remains blocked on native Windows without `winutils.exe`.
+Standardized on sequential CSV chunks of `bank.csv` (`300` rows with simulated `event_timestamp`) in `streaming/scripts/bank_chunk_stream_simulator.py`, `streaming_processor.py`, `test_streaming.py`, and `Real_Time_Transaction_Analysis.ipynb` (`12` cells, `0` errors). In Linux Docker (`banking-spark:4.3.0-python3.11`), `streaming_processor.py` ran four independent checkpointed queries (`bank_1m` recovery, `bank_job_agg`, `bank_10s`, and `bank_predictions` reusing the `22`-stage `spark_pipeline_model`) plus a controlled late-event watermark demo (`numRowsDroppedByWatermark = 1`). Live `readStream` checkpointing remains blocked on native Windows without `winutils.exe`.
 
 ## 10. Windows Environment Limitations
 
@@ -89,10 +89,10 @@ Standardized on sequential CSV chunks of `bank.csv` (`300` rows with simulated `
 ## 15. Canonical Notebooks and Scripts
 
 - **Part 1 (Hadoop & Hive):** `hadoop/mapreduce/mr1..mr5.py`, `hive/sql/hive_queries.sql`
-- **Part 2 (Spark EDA):** `spark/notebooks/banking_spark_eda.ipynb`, `spark/scripts/spark_eda_tasks.py`
-- **Part 3 (Spark ML):** `machine_learning/notebooks/banking_ml.ipynb`, `machine_learning/scripts/train_and_persist_banking_model.py`, `machine_learning/predict_customer.py`
-- **Part 4 (Data Parallelism):** `parallelism/notebooks/data_parallelism_experiment.ipynb`, `parallelism/scripts/partition_analysis.py`, `parallelism/scripts/performance_comparison.py`, `parallelism/scripts/parallelism_tasks.py`
-- **Part 5 (Streaming):** `streaming/notebooks/banking_streaming_demo.ipynb`, `streaming/scripts/streaming_processor.py`, `streaming/scripts/bank_chunk_stream_simulator.py`, `streaming/scripts/test_streaming.py`
+- **Part 2 (Spark EDA):** `spark/notebooks/Exploratory_Data_Analysis_with_Apache_Spark.ipynb`, `spark/scripts/spark_eda_tasks.py`
+- **Part 3 (Spark ML):** `machine_learning/notebooks/Predictive_Modeling_for_Banking_Trends.ipynb`, `machine_learning/scripts/train_and_persist_banking_model.py`, `machine_learning/predict_customer.py`
+- **Part 4 (Data Parallelism):** `parallelism/notebooks/Efficient_Data_Handling_through_Data_Parallelism.ipynb`, `parallelism/scripts/partition_analysis.py`, `parallelism/scripts/performance_comparison.py`, `parallelism/scripts/parallelism_tasks.py`
+- **Part 5 (Streaming):** `streaming/notebooks/Real_Time_Transaction_Analysis.ipynb`, `streaming/scripts/streaming_processor.py`, `streaming/scripts/bank_chunk_stream_simulator.py`, `streaming/scripts/test_streaming.py`
 
 ## 16. Manual Evidence and Links
 

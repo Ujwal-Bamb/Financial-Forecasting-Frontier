@@ -31,29 +31,29 @@
 
 | ID | Requirement | File / Section | Status | Evidence / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `E1`–`E18` | All 18 Spark EDA requirements (schema, `balance > 1000`, `quarter`, `job` avg/median, marital counts, `age_group` UDF, education %, top 3 default jobs, string ops, job bar chart, peak month, avg duration, `age`-`balance` corr, credit default proportion/chart, contact success, Spark SQL temp view, duration leakage note, findings) | `spark/notebooks/banking_spark_eda.ipynb` (`46` cells), `spark/scripts/spark_eda_tasks.py` | **COMPLETE** | `spark/outputs/01..06_*.png`, `spark/outputs/eda_results.txt`, `documentation/eda_findings.md` |
+| `E1`–`E18` | All 18 Spark EDA requirements (schema, `balance > 1000`, `quarter`, `job` avg/median, marital counts, `age_group` UDF, education %, top 3 default jobs, string ops, job bar chart, peak month, avg duration, `age`-`balance` corr, credit default proportion/chart, contact success, Spark SQL temp view, duration leakage note, findings) | `spark/notebooks/Exploratory_Data_Analysis_with_Apache_Spark.ipynb` (`46` cells), `spark/scripts/spark_eda_tasks.py` | **COMPLETE** | `spark/outputs/01..06_*.png`, `spark/outputs/eda_results.txt`, `documentation/eda_findings.md` |
 
 ## Part 3: Spark ML (`M1`–`M14`)
 
 | ID | Requirement | File / Section | Status | Evidence / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `M1`–`M2` | Data loading, schema, missing-value strategy | `banking_ml.ipynb` (Cells 4–6), `data_preprocessing.py` | **COMPLETE** | `0` nulls, `0` duplicates, `Imputer` configured |
-| `M3` | Outlier analysis & retention rationale | `banking_ml.ipynb` (Cells 4–6), `banking_spark_eda.ipynb` | **COMPLETE** | IQR quantified; raw extreme values retained intentionally |
-| `M4`–`M6` | `duration` leakage exclusion, `pdays` cleaning, stratified 80/20 split | `banking_ml.ipynb` (Cells 4–5, 13–15) | **COMPLETE** | `Train=3662`, `Test=859`, training-only class weights |
-| `M7`–`M9` | `StringIndexer`, `OneHotEncoder`, `VectorAssembler`, `StandardScaler`, 3 baselines | `banking_ml.ipynb` (Cells 13–18) | **COMPLETE** | LR, DT, RF baseline metrics logged |
-| `M10`–`M11` | `ParamGridBuilder` + 3-fold `CrossValidator` & evaluation metrics | `banking_ml.ipynb` (Cells 19–34) | **COMPLETE** | `machine_learning/outputs/model_comparison.csv` & 4 PNGs |
-| `M12`–`M13` | Feature importance / coefficients & secondary `duration` leakage demo | `banking_ml.ipynb` (Cells 35–40) | **COMPLETE** | `feature_importance.csv`; `duration` inflates ROC-AUC to `0.8905` |
-| `M14` | `22`-stage `PipelineModel` persistence & standalone prediction | `train_and_persist_banking_model.py`, `predict_customer.py`, `banking_ml.ipynb` (Cells 41–44) | **COMPLETE** | Verified in Docker (`banking-spark:4.3.0-python3.11`); Windows kernel validates metadata |
+| `M1`–`M2` | Data loading, schema, missing-value strategy | `Predictive_Modeling_for_Banking_Trends.ipynb` (Cells 4–6), `data_preprocessing.py` | **COMPLETE** | `0` nulls, `0` duplicates, `Imputer` configured |
+| `M3` | Outlier analysis & retention rationale | `Predictive_Modeling_for_Banking_Trends.ipynb` (Cells 4–6), `Exploratory_Data_Analysis_with_Apache_Spark.ipynb` | **COMPLETE** | IQR quantified; raw extreme values retained intentionally |
+| `M4`–`M6` | `duration` leakage exclusion, `pdays` cleaning, stratified 80/20 split | `Predictive_Modeling_for_Banking_Trends.ipynb` (Cells 4–5, 13–15) | **COMPLETE** | `Train=3662`, `Test=859`, training-only class weights |
+| `M7`–`M9` | `StringIndexer`, `OneHotEncoder`, `VectorAssembler`, `StandardScaler`, 3 baselines | `Predictive_Modeling_for_Banking_Trends.ipynb` (Cells 13–18) | **COMPLETE** | LR, DT, RF baseline metrics logged |
+| `M10`–`M11` | `ParamGridBuilder` + 3-fold `CrossValidator` & evaluation metrics | `Predictive_Modeling_for_Banking_Trends.ipynb` (Cells 19–34) | **COMPLETE** | `machine_learning/outputs/model_comparison.csv` & 4 PNGs |
+| `M12`–`M13` | Feature importance / coefficients & secondary `duration` leakage demo | `Predictive_Modeling_for_Banking_Trends.ipynb` (Cells 35–40) | **COMPLETE** | `feature_importance.csv`; `duration` inflates ROC-AUC to `0.8905` |
+| `M14` | `22`-stage `PipelineModel` persistence & standalone prediction | `train_and_persist_banking_model.py`, `predict_customer.py`, `Predictive_Modeling_for_Banking_Trends.ipynb` (Cells 41–44) | **COMPLETE** | Verified in Docker (`banking-spark:4.3.0-python3.11`); Windows kernel validates metadata |
 
 ## Part 4: Data Parallelism (`P1`–`P12`)
 
 | ID | Requirement | File / Section | Status | Evidence / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `P1`–`P4` | Load dataset, inspect rows, `repartition(4)`/`(8)`, `coalesce(2)` | `data_parallelism_experiment.ipynb`, `partition_analysis.py` | **COMPLETE** | `parallelism/outputs/partition_distribution.csv` |
-| `P5`–`P6` | Parallel avg balance by `job` & physical plan inspection | `partition_analysis.py`, `data_parallelism_experiment.ipynb` | **COMPLETE** | `parallelism/outputs/physical_plan.txt` |
+| `P1`–`P4` | Load dataset, inspect rows, `repartition(4)`/`(8)`, `coalesce(2)` | `Efficient_Data_Handling_through_Data_Parallelism.ipynb`, `partition_analysis.py` | **COMPLETE** | `parallelism/outputs/partition_distribution.csv` |
+| `P5`–`P6` | Parallel avg balance by `job` & physical plan inspection | `partition_analysis.py`, `Efficient_Data_Handling_through_Data_Parallelism.ipynb` | **COMPLETE** | `parallelism/outputs/physical_plan.txt` |
 | `P7` | Top 5 age groups by loan counts | `parallelism_tasks.py` | **PARTIAL** | `30-39: 1237`; `bank.csv` has binary `housing`/`loan` flags, not numeric loan amounts |
 | `P8`–`P9` | `repartition` vs. `coalesce` vs. cached timing benchmarks | `performance_comparison.py` | **COMPLETE** | `parallelism/outputs/performance_comparison.csv` |
-| `P10`–`P12` | Partitioned LR (`ROC-AUC = 0.7130`), `psutil` monitoring, `ThreadPoolExecutor` scheduling | `parallelism_tasks.py`, `data_parallelism_experiment.ipynb` | **COMPLETE** | `parallelism/outputs/resource_monitoring.csv`, `parallelism_results.txt` |
+| `P10`–`P12` | Partitioned LR (`ROC-AUC = 0.7130`), `psutil` monitoring, `ThreadPoolExecutor` scheduling | `parallelism_tasks.py`, `Efficient_Data_Handling_through_Data_Parallelism.ipynb` | **COMPLETE** | `parallelism/outputs/resource_monitoring.csv`, `parallelism_results.txt` |
 
 ## Part 5: Real-Time Streaming (`S1`–`S12`)
 
@@ -61,5 +61,5 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `S1`–`S3` | Chunked `bank.csv` generation, explicit schema, simulated `event_timestamp` | `bank_chunk_stream_simulator.py`, `streaming_processor.py` | **COMPLETE** | `3` chunks × `100` rows in `data/streaming/bank_chunks/` |
 | `S4`–`S6` | Job avg balance/duration, `10s` & `1m` windows, high-balance anomaly rule | `streaming_processor.py`, `test_streaming.py` | **COMPLETE** | `streaming/outputs/*.csv` & `logs/docker_streaming_ml.log` |
-| `S7`–`S9` | Persisted `22`-stage ML scoring (`duration` excluded), invalid-record rejection, `vector_to_array` probs | `streaming_processor.py`, `banking_streaming_demo.ipynb` (Cells 4–5) | **COMPLETE** | `bank_predictions` checkpoint & `docker_streaming_ml.log` |
-| `S10`–`S12` | Controlled late-event watermark demo, Docker `availableNow=True`, independent checkpoint recovery | `streaming_processor.py`, `banking_streaming_demo.ipynb` (Cells 6–11) | **COMPLETE** | `numRowsDroppedByWatermark = 1`; `bank_1m`, `bank_job_agg`, `bank_10s`, `bank_predictions` verified |
+| `S7`–`S9` | Persisted `22`-stage ML scoring (`duration` excluded), invalid-record rejection, `vector_to_array` probs | `streaming_processor.py`, `Real_Time_Transaction_Analysis.ipynb` (Cells 4–5) | **COMPLETE** | `bank_predictions` checkpoint & `docker_streaming_ml.log` |
+| `S10`–`S12` | Controlled late-event watermark demo, Docker `availableNow=True`, independent checkpoint recovery | `streaming_processor.py`, `Real_Time_Transaction_Analysis.ipynb` (Cells 6–11) | **COMPLETE** | `numRowsDroppedByWatermark = 1`; `bank_1m`, `bank_job_agg`, `bank_10s`, `bank_predictions` verified |
