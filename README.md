@@ -107,10 +107,10 @@ See [Execution Guide](documentation/execution_guide.md) for module-by-module Win
 ## 8. Verified Highlights
 
 - **Part 1 (Hadoop & Hive):** `H1`–`H2` (`cluster_mr1_output.txt`, `cluster_mr2_output.txt`) and Hive `Q1`–`Q9` (`hive_batch_a_results.txt`) verified in Docker; `Q10`–`Q11` blocked by missing `year` column.
-- **Part 2 (Spark EDA):** `1,481 / 4,521` clients have `balance > 1,000`; `poutcome = success` converts at `64.34%`; `retired` (`23.48%`) and `student` (`22.62%`) convert highest; `corr(age, balance) = 0.0838`.
+- **Part 2 — Spark EDA:** `1,481 / 4,521` clients have `balance > 1,000`; `poutcome = success` converts at `64.34%`; `retired` (`23.48%`) and `student` (`22.62%`) convert highest; `corr(age, balance) = 0.0838`; `7` EDA charts in `spark/outputs/`.
 - **Part 3 (Spark ML):** `22`-stage `spark_pipeline_model` persisted and independently reloaded in Docker (`regParam = 0.1`, `elasticNetParam = 0.0`, mean CV ROC-AUC `0.721122`); `predict_customer.py` loads the saved artifact directly without retraining.
-- **Part 4 (Data Parallelism):** `repartition_1` median `0.9698s` vs. `repartition_8` `4.7435s`; `coalesce_8_to_2_cached` `0.4422s`; partitioned LR `ROC-AUC = 0.7130`.
-- **Part 5 (Real-Time Streaming):** `streaming_processor.py` verified in Docker across four independent checkpoints (`bank_1m`, `bank_job_agg`, `bank_10s`, `bank_predictions`) plus controlled late-event watermark dropping (`numRowsDroppedByWatermark = 1`).
+- **Part 4 — Data Parallelism:** `repartition_1` median `0.9698s` vs. `repartition_8` `4.7435s`; `coalesce_8_to_2_cached` `0.4422s`; partitioned LR `ROC-AUC = 0.7130`; `psutil` telemetry (`86.2%–100.0%` CPU, `101.61 MB` startup RSS → `15.67 MB` after training, `90.6%–92.4%` system memory).
+- **Part 5 — Real-Time Streaming:** `streaming_processor.py` verified in Docker across four independent checkpoints (`bank_1m`: 4/4/True, `bank_job_agg`: 4/4/True, `bank_10s`: 4/4/True, `bank_predictions`: 3/3/False) plus controlled late-event watermark dropping (`numRowsDroppedByWatermark = 1`).
 
 ## 9. Important Limitations
 
@@ -119,7 +119,22 @@ See [Execution Guide](documentation/execution_guide.md) for module-by-module Win
 3. **Local Spark Execution:** All Spark workloads ran on single-node `local[*]` / `local[2]`, not a multi-node cluster.
 4. **Remaining Part 1 Docker Tasks:** `H3`–`H5` cluster outputs and Hive `Q12`–`Q13` await manual Docker re-execution (`logs/` and `hadoop/outputs/` retain local runs).
 
-## 10. Documentation Navigation
+## 10. Canonical Notebooks, Final Submission, and Documentation
+
+### Canonical Notebooks
+- [Part 2 — Spark EDA (`banking_spark_eda.ipynb`, 46 cells)](spark/notebooks/banking_spark_eda.ipynb)
+- [Part 3 — Spark ML (`banking_ml.ipynb`, 45 cells)](machine_learning/notebooks/banking_ml.ipynb)
+- [Part 4 — Data Parallelism (`data_parallelism_experiment.ipynb`, 12 cells)](parallelism/notebooks/data_parallelism_experiment.ipynb)
+- [Part 5 — Real-Time Streaming (`banking_streaming_demo.ipynb`, 17 cells)](streaming/notebooks/banking_streaming_demo.ipynb)
+
+### Final Submission DOCX Reports (`Final_Submission/`)
+- [Data Analysis and Management using Hadoop & Hive.docx](Final_Submission/Data%20Analysis%20and%20Management%20using%20Hadoop%20%26%20Hive.docx)
+- [Exploratory Data Analysis (EDA) with Spark.docx](Final_Submission/Exploratory%20Data%20Analysis%20%28EDA%29%20with%20Spark.docx)
+- [Predictive Modeling for Banking Trends.docx](Final_Submission/Predictive%20Modeling%20for%20Banking%20Trends.docx)
+- [Efficient Data Handling through Data Parallelism.docx](Final_Submission/Efficient%20Data%20Handling%20through%20Data%20Parallelism.docx)
+- [Real-Time Transaction Analysis.docx](Final_Submission/Real-Time%20Transaction%20Analysis.docx)
+
+### Documentation Navigation
 
 - [System Architecture](documentation/architecture.md)
 - [Dataset Validation](documentation/dataset_validation.md)
