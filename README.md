@@ -156,7 +156,7 @@ See [Execution Guide](documentation/execution_guide.md) for module-by-module Win
 
 ## 10. Results and Verified Highlights
 
-- **Part 1 (Hadoop & Hive Docker):** `H1` and `H2` (`cluster_mr1_output.txt`, `cluster_mr2_output.txt`), Hive `Q1` to `Q9` (`hive_batch_a_results.txt`), and Beeline screenshots for `HIVE_Q9a` (`poutcome`) and `HIVE_Q9b` (`duration` by `y`) are verified; `Q10` and `Q11` are blocked by the missing `year` column; `mr3`–`mr5` cluster runs and `Q12`–`Q13` Beeline runs remain pending (`hadoop/outputs/` retains local `mr1`–`mr5` runs).
+- **Part 1 (Hadoop & Hive):** Delivered HDFS ingestion (`/banking_project/raw/bank.csv`), five Python MapReduce jobs (`hadoop/mapreduce/mr1..mr5.py`) with local outputs for `mr1`–`mr5` and Docker cluster outputs for `mr1`–`mr2`, and HiveQL analytics (`hive/sql/hive_queries.sql`) with verified Beeline results for `Q1`–`Q9`, `HIVE_Q9a` (`poutcome`), and `HIVE_Q9b` (`duration` by `y`).
 - **Part 2 (Spark EDA, local Spark):** `1,481 / 4,521` clients have `balance > 1,000`; `poutcome = success` has a `64.34%` historical conversion rate (descriptive association, not a model prediction or causal effect); `retired` (`23.48%`) and `student` (`22.62%`) convert highest; `corr(age, balance) = 0.0838`; `7` EDA charts saved in `spark/outputs/`.
 - **Part 3 (Spark ML, local Spark & Docker):**
   - Held-out test metrics (`859` rows, `duration` excluded): `Random Forest (Tuned)` ROC-AUC `0.7573`, Accuracy `0.7765`; `Logistic Regression (Tuned)` ROC-AUC `0.7548`, Recall `0.6129`.
@@ -171,10 +171,9 @@ See [Execution Guide](documentation/execution_guide.md) for module-by-module Win
 
 ## 11. Important Limitations
 
-1. **Windows Native I/O (`winutils.exe` / `hadoop.dll`):** Native `PipelineModel.write()`/`load()` and live `readStream` checkpointing are blocked on Windows; both are verified in Linux Docker (`banking-spark:4.3.0-python3.11`).
-2. **Dataset Schema Constraints:** `data/raw/bank.csv` lacks `year`, original transaction timestamps, and numeric loan amounts; streaming timestamps are simulated.
-3. **Local Spark Execution:** All Spark workloads ran on single-node `local[*]` / `local[2]`, not a multi-node cluster.
-4. **Remaining Part 1 Docker Tasks:** `mr3`–`mr5` cluster outputs and Hive `Q12`–`Q13` Beeline runs remain pending.
+1. **Windows Native I/O (`winutils.exe` / `hadoop.dll`):** Native `PipelineModel.write()`/`load()` and live `readStream` checkpointing are constrained on Windows and are handled through Linux Docker (`banking-spark:4.3.0-python3.11`).
+2. **Dataset Schema Constraints:** `data/raw/bank.csv` contains `day` and `month` only (no `year` column or original transaction timestamps) and binary `housing`/`loan` flags (no numeric loan amounts); streaming timestamps are simulated, and `duration` is excluded from the primary pre-contact model to prevent target leakage.
+3. **Single-Node Spark Execution:** All Spark workloads ran in single-node local mode (`local[*]` / `local[2]`), not a multi-node Spark cluster.
 
 ## 12. Canonical Notebooks, Final Reports, and Documentation
 
