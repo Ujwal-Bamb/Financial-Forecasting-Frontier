@@ -1,36 +1,77 @@
 # Financial Forecasting Frontier: Distributed ML
 
-**Program:** Almabetter, Masters in Data Science (ML Track Module 2 Capstone)  
-**GitHub Repository:** `https://github.com/Ujwal-Bamb/Financial-Forecasting-Frontier`
+**Program:** AlmaBetter, Masters in Data Science (ML Track Module 2 Capstone)  
+**Repository:** [Ujwal-Bamb/Financial-Forecasting-Frontier](https://github.com/Ujwal-Bamb/Financial-Forecasting-Frontier)
 
-## 1. Project Overview and Business Problem
+An end-to-end banking analytics and predictive modeling pipeline combining distributed data engineering, machine learning, data parallelism, and real-time stream processing.
 
-Retail banks run direct marketing campaigns to promote term-deposit subscriptions (`y = yes/no`). With a baseline conversion rate of `11.52%` (`521` of `4,521` customers), uniform outreach wastes agent capacity. This capstone implements five distributed data engineering and machine learning modules on `data/raw/bank.csv` using Apache Hadoop, Apache Hive, Apache Spark, Spark MLlib, Data Parallelism, and Spark Structured Streaming.
+![Python](https://img.shields.io/badge/Python-3.13.8%20%7C%203.11.18-blue)
+![Spark](https://img.shields.io/badge/Apache%20Spark-4.3.0-orange)
+![Hadoop](https://img.shields.io/badge/Hadoop-3.3.6-yellow)
+![Hive](https://img.shields.io/badge/Apache%20Hive-4.0.0-green)
 
-## 2. Dataset Overview (`data/raw/bank.csv`)
+## Table of Contents
 
-- **Dimensions:** `4,521` rows x `17` columns (`0` nulls, `0` exact duplicates)
-- **Target (`y`):** `no` = `4,000` (`88.48%`), `yes` = `521` (`11.52%`)
-- **Schema Constraints:** Contains `day` and `month` only (no `year` column or original transaction timestamps); `balance` represents account balance, and `housing`/`loan` are binary (`yes`/`no`) flags rather than numeric loan amounts.
-- **Leakage Rule:** `duration` (last call length) is excluded from the primary pre-contact prediction model.
+- [1. Project Overview](#1-project-overview)
+- [2. Business Problem and Objectives](#2-business-problem-and-objectives)
+- [3. Project at a Glance](#3-project-at-a-glance)
+- [4. Dataset Overview](#4-dataset-overview)
+- [5. Five Project Modules](#5-five-project-modules)
+- [6. Technology Stack](#6-technology-stack)
+- [7. System Architecture](#7-system-architecture)
+- [8. Repository Structure](#8-repository-structure)
+- [9. Environment Setup and Execution](#9-environment-setup-and-execution)
+- [10. Results and Verified Highlights](#10-results-and-verified-highlights)
+- [11. Important Limitations](#11-important-limitations)
+- [12. Canonical Notebooks, Final Reports, and Documentation](#12-canonical-notebooks-final-reports-and-documentation)
 
-## 3. Five Project Parts (Official Order)
+## 1. Project Overview
 
-1. **Part 1: Hadoop and Hive:** HDFS ingestion (`/banking_project/raw/bank.csv`), five Python MapReduce jobs (`H1` to `H5`), and HiveQL analytics on `banking_data.client_info` (`Q1` to `Q13`).
-2. **Part 2: Spark EDA:** Distributed exploratory analysis (`Exploratory_Data_Analysis_with_Apache_Spark.ipynb`, `73` cells) and PySpark tasks (`spark_eda_tasks.py`) producing seven charts in `spark/outputs/`.
-3. **Part 3: Spark ML:** Leakage-safe preprocessing, Mann-Whitney U testing, 3-fold `CrossValidator` tuning across Logistic Regression, Decision Tree, and Random Forest (`Predictive_Modeling_for_Banking_Trends.ipynb`, `80` cells), and `22`-stage `PipelineModel` persistence in Docker (`predict_customer.py`).
-4. **Part 4: Data Parallelism:** Partition distribution, physical plan inspection, `repartition` vs. `coalesce` benchmarks, partitioned Logistic Regression, and `psutil` CPU/memory monitoring (`Efficient_Data_Handling_through_Data_Parallelism.ipynb`, `25` cells).
-5. **Part 5: Real-Time Streaming:** Chunked `data/raw/bank.csv` streaming (`bank_chunk_stream_simulator.py`, `streaming_processor.py`, `Real_Time_Transaction_Analysis.ipynb`, `28` cells) with `10s`/`1m` windows, `30s` watermarking, late-event dropping, and live `22`-stage ML scoring in Linux Docker.
+This capstone implements a five-module distributed data engineering and machine learning workflow on the Bank Marketing dataset (`data/raw/bank.csv`). It spans Hadoop/Hive batch ingestion and SQL analytics, PySpark exploratory data analysis, leakage-safe Spark MLlib classification with Docker-based model persistence, local Spark data-parallelism benchmarking, and Spark Structured Streaming with late-event watermarking.
 
-## 4. Technology Stack
+## 2. Business Problem and Objectives
 
-- **Windows Host Environment:** Python `3.13.8` (`.venv` + `banking_venv_x` Jupyter kernel), OpenJDK `21.0.13.1` LTS, Apache Spark / PySpark `4.3.0` (`local[*]` / `local[2]`)
-- **Python Libraries:** `pandas`, `numpy`, `matplotlib`, `seaborn`, `scikit-learn`, `pyarrow`, `psutil`, `jupyter`, `notebook`
-- **Linux Docker Environments:**
-  - `banking-spark:4.3.0-python3.11` (Spark `4.3.0`, Python `3.11.18`, Java `21.0.13`) for native `PipelineModel` persistence and live Structured Streaming
-  - `bank-namenode`, `bank-datanode` (`apache/hadoop:3.3.6`), and `bank-hiveserver2` (`apache/hive:4.0.0`) for HDFS, Hadoop Streaming, and Hive/Tez
+Retail banks run direct marketing campaigns to promote term-deposit subscriptions (`y = yes/no`). With an `11.52%` baseline subscription rate (`521` of `4,521` customers), uniform customer outreach wastes agent capacity. This project predicts **term-deposit subscription propensity** (not stock-price or financial market-price forecasting) using exploratory analysis, leakage-safe predictive modeling, and streaming analytics to support campaign analysis and customer prioritization.
 
-## 5. System Architecture
+## 3. Project at a Glance
+
+| Metric / Artifact | Verified Value |
+|---|---|
+| Dataset Records & Columns | `4,521` rows × `17` columns (`0` nulls, `0` exact duplicates) |
+| Target Distribution | `4,000` `no` (`88.48%`) / `521` `yes` (`11.52%`) |
+| Project Modules | `5` (Hadoop & Hive, Spark EDA, Spark ML, Data Parallelism, Real-Time Streaming) |
+| Canonical Notebooks | `4` (`73`, `80`, `25`, `28` cells) |
+| EDA Visualizations | `7` PNG charts in `spark/outputs/` |
+| Persisted ML Pipeline | `22`-stage Spark MLlib `PipelineModel` (`spark_pipeline_model`) |
+
+## 4. Dataset Overview
+
+- **Source:** `data/raw/bank.csv` (`4,521` rows × `17` columns, `0` nulls, `0` exact duplicates).
+- **Schema Constraints:** Contains `day` and `month` only (no `year` column or original transaction timestamps). `balance` represents account balance, and `housing`/`loan` are binary (`yes`/`no`) flags rather than numeric loan amounts.
+- **Leakage Rule:** `duration` (last call length in seconds) is excluded from the primary pre-contact prediction model because it is only known after a marketing call ends.
+
+## 5. Five Project Modules
+
+1. **Part 1: Hadoop and Hive:** HDFS ingestion (`/banking_project/raw/bank.csv`), five Python MapReduce jobs (`hadoop/mapreduce/mr1..mr5.py`), and HiveQL analytics on `banking_data.client_info` (`hive/sql/hive_queries.sql`).
+2. **Part 2: Spark EDA:** Distributed exploratory analysis (`spark/notebooks/Exploratory_Data_Analysis_with_Apache_Spark.ipynb`, `73` cells) and `spark/scripts/spark_eda_tasks.py`, producing `7` charts in `spark/outputs/`.
+3. **Part 3: Spark ML:** Leakage-safe preprocessing, Mann-Whitney U testing, 3-fold `CrossValidator` tuning across Logistic Regression, Decision Tree, and Random Forest (`machine_learning/notebooks/Predictive_Modeling_for_Banking_Trends.ipynb`, `80` cells), and `22`-stage `PipelineModel` persistence in Docker (`predict_customer.py`).
+4. **Part 4: Data Parallelism:** Partition distribution, physical plan inspection, `repartition` vs. `coalesce` benchmarks, partitioned Logistic Regression, and `psutil` CPU/memory monitoring (`parallelism/notebooks/Efficient_Data_Handling_through_Data_Parallelism.ipynb`, `25` cells).
+5. **Part 5: Real-Time Streaming:** Chunked `data/raw/bank.csv` streaming (`bank_chunk_stream_simulator.py`, `streaming_processor.py`, `streaming/notebooks/Real_Time_Transaction_Analysis.ipynb`, `28` cells) with `10s`/`1m` windows, `30s` watermarking, late-event dropping, and live `22`-stage ML scoring in Linux Docker.
+
+## 6. Technology Stack
+
+| Layer | Technologies & Versions |
+|---|---|
+| Data Processing | Apache Hadoop `3.3.6`, HDFS, MapReduce |
+| Query & Analytics | Apache Hive `4.0.0`, HiveQL, Beeline |
+| Distributed Computing | Apache Spark `4.3.0`, PySpark (`local[*]` / `local[2]`) |
+| Machine Learning | Spark MLlib (`PipelineModel`, `CrossValidator`), `scikit-learn` |
+| Performance Analysis | Data Parallelism, `psutil` |
+| Stream Processing | Spark Structured Streaming |
+| Containerized Execution | Docker, Linux (`banking-spark:4.3.0-python3.11`, Python `3.11.18`, Java `21.0.13`) |
+| Development Environment | Windows 11, Python `3.13.8` (`.venv`), OpenJDK `21.0.13.1` LTS, Jupyter |
+
+## 7. System Architecture
 
 ```mermaid
 flowchart LR
@@ -44,7 +85,7 @@ flowchart LR
     P1 --> Out
 ```
 
-## 6. Repository Structure
+## 8. Repository Structure
 
 ```text
 Financial Forecasting Frontier/
@@ -91,7 +132,9 @@ Financial Forecasting Frontier/
 └── documentation/            # architecture.md, dataset_validation.md, execution_guide.md, eda_findings.md, model_evaluation.md, model_interpretation.md, streaming_results.md, limitations.md, requirement_gap_audit.md, reflective_summary.md
 ```
 
-## 7. Environment Setup and Execution
+## 9. Environment Setup and Execution
+
+Substitute your actual local project directory for `C:\path\to\Financial Forecasting Frontier` before running:
 
 ```powershell
 # 1. Create and activate virtual environment
@@ -111,10 +154,10 @@ $env:SPARK_LOCAL_HOSTNAME = "localhost"
 
 See [Execution Guide](documentation/execution_guide.md) for module-by-module Windows and Docker commands.
 
-## 8. Verified Highlights
+## 10. Results and Verified Highlights
 
-- **Part 1 (Hadoop & Hive Docker):** `H1` and `H2` (`cluster_mr1_output.txt`, `cluster_mr2_output.txt`) and Hive `Q1` to `Q9` (`hive_batch_a_results.txt`) verified in Docker; `Q10` and `Q11` are blocked by the missing `year` column; `H3` to `H5` cluster outputs and `Q12` to `Q13` await manual Docker re-execution (`hadoop/outputs/` retains local `mr1` to `mr5` runs).
-- **Part 2 (Spark EDA, local Spark):** `1,481 / 4,521` clients have `balance > 1,000`; `poutcome = success` converts at `64.34%`; `retired` (`23.48%`) and `student` (`22.62%`) convert highest; `corr(age, balance) = 0.0838`; `7` EDA charts saved in `spark/outputs/`.
+- **Part 1 (Hadoop & Hive Docker):** `H1` and `H2` (`cluster_mr1_output.txt`, `cluster_mr2_output.txt`), Hive `Q1` to `Q9` (`hive_batch_a_results.txt`), and Beeline screenshots for `HIVE_Q9a` (`poutcome`) and `HIVE_Q9b` (`duration` by `y`) are verified; `Q10` and `Q11` are blocked by the missing `year` column; `mr3`–`mr5` cluster runs and `Q12`–`Q13` Beeline runs remain pending (`hadoop/outputs/` retains local `mr1`–`mr5` runs).
+- **Part 2 (Spark EDA, local Spark):** `1,481 / 4,521` clients have `balance > 1,000`; `poutcome = success` has a `64.34%` historical conversion rate (descriptive association, not a model prediction or causal effect); `retired` (`23.48%`) and `student` (`22.62%`) convert highest; `corr(age, balance) = 0.0838`; `7` EDA charts saved in `spark/outputs/`.
 - **Part 3 (Spark ML, local Spark & Docker):**
   - Held-out test metrics (`859` rows, `duration` excluded): `Random Forest (Tuned)` ROC-AUC `0.7573`, Accuracy `0.7765`; `Logistic Regression (Tuned)` ROC-AUC `0.7548`, Recall `0.6129`.
   - Secondary `duration` leakage demonstration: ROC-AUC `0.8905` (excluded from primary scoring).
@@ -122,20 +165,26 @@ See [Execution Guide](documentation/execution_guide.md) for module-by-module Win
 - **Part 4 (Data Parallelism, local Spark):** `repartition_1` median `0.9698s` vs. `repartition_8` `4.7435s`; `coalesce_8_to_2_cached` `0.4422s`; partitioned LR `ROC-AUC = 0.7130`; `psutil` telemetry (`75.0%–100.0%` CPU across recorded stages, process RSS ranging from `10.46 MB` to `101.61 MB`, and system memory usage of `90.6%–92.4%`).
 - **Part 5 (Real-Time Streaming, Docker):** `streaming_processor.py` verified across four independent checkpoints (`bank_1m`: 4/4/True, `bank_job_agg`: 4/4/True, `bank_10s`: 4/4/True, `bank_predictions`: 3/3/False) plus controlled late-event watermark dropping (`numRowsDroppedByWatermark = 1`).
 
-## 9. Important Limitations
+| Target Distribution (EDA) | Model Comparison (ML) | Feature Importance (ML) |
+| :---: | :---: | :---: |
+| ![Target Distribution](spark/outputs/01_target_distribution.png) | ![Model Comparison](machine_learning/outputs/03_model_comparison.png) | ![Feature Importance](machine_learning/outputs/04_feature_importance.png) |
+
+## 11. Important Limitations
 
 1. **Windows Native I/O (`winutils.exe` / `hadoop.dll`):** Native `PipelineModel.write()`/`load()` and live `readStream` checkpointing are blocked on Windows; both are verified in Linux Docker (`banking-spark:4.3.0-python3.11`).
 2. **Dataset Schema Constraints:** `data/raw/bank.csv` lacks `year`, original transaction timestamps, and numeric loan amounts; streaming timestamps are simulated.
 3. **Local Spark Execution:** All Spark workloads ran on single-node `local[*]` / `local[2]`, not a multi-node cluster.
-4. **Remaining Part 1 Docker Tasks:** `H3` to `H5` cluster outputs and Hive `Q12` to `Q13` await manual Docker re-execution.
+4. **Remaining Part 1 Docker Tasks:** `mr3`–`mr5` cluster outputs and Hive `Q12`–`Q13` Beeline runs remain pending.
 
-## 10. Canonical Notebooks, Final Reports, and Documentation
+## 12. Canonical Notebooks, Final Reports, and Documentation
 
-### Canonical Notebooks (Repository & Google Drive)
-- [Part 2: Spark EDA (`Exploratory_Data_Analysis_with_Apache_Spark.ipynb`, 73 cells)](spark/notebooks/Exploratory_Data_Analysis_with_Apache_Spark.ipynb) | [Open notebook](https://drive.google.com/file/d/1BRel86eI412plW44El71jPAejV30Iq0O/view?usp=drive_link)
-- [Part 3: Spark ML (`Predictive_Modeling_for_Banking_Trends.ipynb`, 80 cells)](machine_learning/notebooks/Predictive_Modeling_for_Banking_Trends.ipynb) | [Open notebook](https://drive.google.com/file/d/1fHUMMLp73QcU9b_ADM-byKSU6rTYeIBf/view?usp=drive_link)
-- [Part 4: Data Parallelism (`Efficient_Data_Handling_through_Data_Parallelism.ipynb`, 25 cells)](parallelism/notebooks/Efficient_Data_Handling_through_Data_Parallelism.ipynb) | [Open notebook](https://drive.google.com/file/d/1VlZ6RdFzLHMkq6YLjigqLAIVG6a6e_4Z/view?usp=drive_link)
-- [Part 5: Real-Time Streaming (`Real_Time_Transaction_Analysis.ipynb`, 28 cells)](streaming/notebooks/Real_Time_Transaction_Analysis.ipynb) | [Open notebook](https://drive.google.com/file/d/1WKYppC0HmZHnJCwKEv48BG2xL7wFxPz_/view?usp=drive_link)
+### Canonical Notebooks
+- **Part 2: Spark EDA:** [Exploratory_Data_Analysis_with_Apache_Spark.ipynb](spark/notebooks/Exploratory_Data_Analysis_with_Apache_Spark.ipynb) (`73` cells) | [Open notebook](https://drive.google.com/file/d/1BRel86eI412plW44El71jPAejV30Iq0O/view?usp=drive_link)
+- **Part 3: Spark ML:** [Predictive_Modeling_for_Banking_Trends.ipynb](machine_learning/notebooks/Predictive_Modeling_for_Banking_Trends.ipynb) (`80` cells) | [Open notebook](https://drive.google.com/file/d/1fHUMMLp73QcU9b_ADM-byKSU6rTYeIBf/view?usp=drive_link)
+- **Part 4: Data Parallelism:** [Efficient_Data_Handling_through_Data_Parallelism.ipynb](parallelism/notebooks/Efficient_Data_Handling_through_Data_Parallelism.ipynb) (`25` cells) | [Open notebook](https://drive.google.com/file/d/1VlZ6RdFzLHMkq6YLjigqLAIVG6a6e_4Z/view?usp=drive_link)
+- **Part 5: Real-Time Streaming:** [Real_Time_Transaction_Analysis.ipynb](streaming/notebooks/Real_Time_Transaction_Analysis.ipynb) (`28` cells) | [Open notebook](https://drive.google.com/file/d/1WKYppC0HmZHnJCwKEv48BG2xL7wFxPz_/view?usp=drive_link)
+
+*(Note: Google Drive sharing permissions (`Anyone with the link -> Viewer`) require manual confirmation by the project owner.)*
 
 ### Final Reports (`reports/`)
 - [Data Analysis and Management using Hadoop & Hive.docx](reports/Data%20Analysis%20and%20Management%20using%20Hadoop%20%26%20Hive.docx)
@@ -144,11 +193,11 @@ See [Execution Guide](documentation/execution_guide.md) for module-by-module Win
 - [Efficient Data Handling through Data Parallelism.docx](reports/Efficient%20Data%20Handling%20through%20Data%20Parallelism.docx)
 - [Real-Time Transaction Analysis.docx](reports/Real-Time%20Transaction%20Analysis.docx)
 
-### Documentation Navigation
+### Documentation
 - [System Architecture](documentation/architecture.md)
 - [Dataset Validation](documentation/dataset_validation.md)
 - [Execution Guide](documentation/execution_guide.md)
-- [Spark EDA Findings](documentation/eda_findings.md)
+- [EDA Findings](documentation/eda_findings.md)
 - [Model Evaluation](documentation/model_evaluation.md)
 - [Model Interpretation](documentation/model_interpretation.md)
 - [Streaming Results](documentation/streaming_results.md)
