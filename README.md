@@ -178,10 +178,10 @@ See [Execution Guide](documentation/execution_guide.md) for module-by-module Win
 ## 12. Canonical Notebooks, Final Reports, and Documentation
 
 ### Canonical Notebooks
-- **Part 2: Spark EDA:** [Exploratory_Data_Analysis_with_Apache_Spark.ipynb](spark/notebooks/Exploratory_Data_Analysis_with_Apache_Spark.ipynb) (`73` cells) | [Open notebook](https://drive.google.com/file/d/1BRel86eI412plW44El71jPAejV30Iq0O/view?usp=drive_link)
-- **Part 3: Spark ML:** [Predictive_Modeling_for_Banking_Trends.ipynb](machine_learning/notebooks/Predictive_Modeling_for_Banking_Trends.ipynb) (`80` cells) | [Open notebook](https://drive.google.com/file/d/1fHUMMLp73QcU9b_ADM-byKSU6rTYeIBf/view?usp=drive_link)
-- **Part 4: Data Parallelism:** [Efficient_Data_Handling_through_Data_Parallelism.ipynb](parallelism/notebooks/Efficient_Data_Handling_through_Data_Parallelism.ipynb) (`25` cells) | [Open notebook](https://drive.google.com/file/d/1VlZ6RdFzLHMkq6YLjigqLAIVG6a6e_4Z/view?usp=drive_link)
-- **Part 5: Real-Time Streaming:** [Real_Time_Transaction_Analysis.ipynb](streaming/notebooks/Real_Time_Transaction_Analysis.ipynb) (`28` cells) | [Open notebook](https://drive.google.com/file/d/1WKYppC0HmZHnJCwKEv48BG2xL7wFxPz_/view?usp=drive_link)
+- **Part 2: Spark EDA:** [Exploratory_Data_Analysis_with_Apache_Spark.ipynb](spark/notebooks/Exploratory_Data_Analysis_with_Apache_Spark.ipynb) (`73` cells) | [Open notebook](https://drive.google.com/file/d/1ivnE5AsMbR6DeOZiFkm1MH-ksHR7PMIi/view?usp=drive_link)
+- **Part 3: Spark ML:** [Predictive_Modeling_for_Banking_Trends.ipynb](machine_learning/notebooks/Predictive_Modeling_for_Banking_Trends.ipynb) (`80` cells) | [Open notebook](https://drive.google.com/file/d/17E50HPEkvdaUEqa9hn3bkUmmqUJIFv0R/view?usp=drive_link)
+- **Part 4: Data Parallelism:** [Efficient_Data_Handling_through_Data_Parallelism.ipynb](parallelism/notebooks/Efficient_Data_Handling_through_Data_Parallelism.ipynb) (`25` cells) | [Open notebook](https://drive.google.com/file/d/1JRb_MzNcfZuLB3TE0ptuLnUvoHsY0JZL/view?usp=drive_link)
+- **Part 5: Real-Time Streaming:** [Real_Time_Transaction_Analysis.ipynb](streaming/notebooks/Real_Time_Transaction_Analysis.ipynb) (`28` cells) | [Open notebook](https://drive.google.com/file/d/1mP8zQ83Y2z8OrS8JkYSEyoWL-E9_vNXP/view?usp=drive_link)
 
 *(Note: Google Drive sharing permissions (`Anyone with the link -> Viewer`) require manual confirmation by the project owner.)*
 
