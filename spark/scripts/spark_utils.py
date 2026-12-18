@@ -18,7 +18,17 @@ def configure_spark_env() -> str:
 
     import pyspark  # noqa: E402
 
-    os.environ["SPARK_HOME"] = str(Path(pyspark.__file__).resolve().parent)
+    # Preserve a valid Spark installation (particularly in Docker).
+    configured_home = os.environ.get("SPARK_HOME")
+    spark_home = Path(configured_home) if configured_home else None
+    submit_names = ("spark-submit", "spark-submit.cmd", "spark-submit.exe")
+
+    if spark_home is None or not any(
+        (spark_home / "bin" / name).is_file() for name in submit_names
+    ):
+        spark_home = Path(pyspark.__file__).resolve().parent
+
+    os.environ["SPARK_HOME"] = str(spark_home)
     return python_exe
 
 

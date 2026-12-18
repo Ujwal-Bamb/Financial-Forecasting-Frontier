@@ -1,0 +1,1 @@
+{"class":"org.apache.spark.ml.feature.OneHotEncoderModel","timestamp":1797525908927,"sparkVersion":"4.3.0","uid":"OneHotEncoder_fd157c094e4a","paramMap":{"dropLast":true,"inputCol":"marital_idx","outputCol":"marital_ohe"},"defaultParamMap":{"dropLast":true,"handleInvalid":"error","outputCol":"OneHotEncoder_fd157c094e4a__output"}}

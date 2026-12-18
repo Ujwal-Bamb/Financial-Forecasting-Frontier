@@ -12,7 +12,7 @@ age_decade  total_clients  clients_with_any_loan  housing_loans  personal_loans
 
 4. Resource Monitoring (psutil):
                     stage  elapsed_sec  system_cpu_pct  process_rss_mb  system_mem_pct
-                  startup        0.000            86.0           92.58            91.0
-data_loaded_repartition_4       45.694            89.7           13.89            90.0
-    concurrent_tasks_done       64.904           100.0           14.01            90.3
-partitioned_model_trained      119.470           100.0           10.55            92.1
+                  startup        0.000            86.2          101.61            92.0
+data_loaded_repartition_4       47.185           100.0           10.46            90.6
+    concurrent_tasks_done       52.283            96.7           55.49            92.2
+partitioned_model_trained       90.661            75.0           15.67            92.4

@@ -40,7 +40,14 @@ def categorize_age(age: int) -> str:
 
 
 def main() -> int:
-    spark = build_local_spark_session("OfficialSparkEDATasks", master="local[2]")
+    spark = build_local_spark_session(
+        "OfficialSparkEDATasks",
+        master="local[2]",
+        extra_configs={
+            "spark.sql.execution.pythonUDF.arrow.enabled": "false",
+            "spark.python.worker.connectionTimeout": "300",
+        },
+    )
     spark.sparkContext.setLogLevel("WARN")
     out_dir = PROJECT_ROOT / "spark" / "outputs"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -56,13 +63,14 @@ def main() -> int:
         bal_gt_1000 = df.filter(F.col("balance") > 1000).count()
         report_lines.append(f"1. Clients with balance > 1000: {bal_gt_1000} / {df.count()}")
 
-        # 2. Quarter extraction from 'month'
+        # 2. Quarter extraction from 'month' (all 12 months explicitly mapped)
         df_q = df.withColumn(
             "quarter",
             F.when(F.col("month").isin("jan", "feb", "mar"), "Q1")
             .when(F.col("month").isin("apr", "may", "jun"), "Q2")
             .when(F.col("month").isin("jul", "aug", "sep"), "Q3")
-            .otherwise("Q4"),
+            .when(F.col("month").isin("oct", "nov", "dec"), "Q4")
+            .otherwise("Unknown"),
         )
         q_pdf = df_q.groupBy("quarter").count().orderBy("quarter").toPandas()
         report_lines.append("2. Quarter Counts:\n" + q_pdf.to_string(index=False))
@@ -82,7 +90,7 @@ def main() -> int:
 
         # 4. UDF age_group ('<30', '30-60', '>60')
         age_udf = F.udf(categorize_age, StringType())
-        df_age = df_q.withColumn("age_group", age_udf(F.col("age")))
+        df_age = df_q.withColumn("age_group", age_udf(F.col("age"))).cache()
         ag_pdf = df_age.groupBy("age_group").count().orderBy("age_group").toPandas()
         report_lines.append("4. UDF age_group Counts:\n" + ag_pdf.to_string(index=False))
 

@@ -1,0 +1,4 @@
+failure	254.38	(count=490)
+other	273.83	(count=197)
+success	338.64	(count=129)
+unknown	262.10	(count=3705)

@@ -1,0 +1,14 @@
+{
+  "Model": "Logistic Regression (Tuned)",
+  "Accuracy": 0.7136,
+  "Precision": 0.2135,
+  "Recall": 0.6129,
+  "F1": 0.3167,
+  "ROC-AUC": 0.7548,
+  "PR-AUC": 0.3333,
+  "Training Time (s)": 198.9,
+  "TP": 57,
+  "FP": 210,
+  "TN": 556,
+  "FN": 36
+}

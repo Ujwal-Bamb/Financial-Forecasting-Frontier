@@ -1,6 +1,6 @@
 # Capstone Presentation Outline (15–18 Minutes)
 
-**Project:** Financial Forecasting Frontier: Distributed ML  
+**Project:** Financial Forecasting Frontier: Distributed ML
 **Track:** Almabetter Masters in Data Science — Module 2 Capstone
 
 ---

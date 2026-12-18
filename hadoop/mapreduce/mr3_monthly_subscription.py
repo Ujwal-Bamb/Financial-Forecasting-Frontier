@@ -11,7 +11,7 @@ def mapper(lines):
             continue
         month = row[10].strip()
         y = row[16].strip()
-        yield f"{month}|{y}\t1"
+        yield "{}|{}\t1".format(month, y)
 
 
 def reducer(mapped_lines):
@@ -21,7 +21,7 @@ def reducer(mapped_lines):
         if len(parts) == 2:
             counts[parts[0]] += int(parts[1])
     for key in sorted(counts):
-        yield f"{key}\t{counts[key]}"
+        yield "{}\t{}".format(key, counts[key])
 
 
 if __name__ == "__main__":

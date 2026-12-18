@@ -13,7 +13,7 @@ def mapper(lines):
             age = int(row[0])
             balance = float(row[5])
             bucket = "<30" if age < 30 else ("30-60" if age <= 60 else ">60")
-            yield f"{bucket}\t{balance}"
+            yield "{}\t{}".format(bucket, balance)
         except ValueError:
             continue
 
@@ -28,7 +28,7 @@ def reducer(mapped_lines):
             counts[parts[0]] += 1
     for bucket in sorted(totals):
         avg = totals[bucket] / counts[bucket]
-        yield f"{bucket}\t{avg:.2f}\t(count={counts[bucket]})"
+        yield "{}\t{:.2f}\t(count={})".format(bucket, avg, counts[bucket])
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ def mapper(lines):
             continue
         education = row[3].strip()
         housing = row[6].strip()
-        yield f"{education}|{housing}\t1"
+        yield "{}|{}\t1".format(education, housing)
 
 
 def reducer(mapped_lines):
@@ -21,7 +21,7 @@ def reducer(mapped_lines):
         if len(parts) == 2:
             counts[parts[0]] += int(parts[1])
     for key in sorted(counts):
-        yield f"{key}\t{counts[key]}"
+        yield "{}\t{}".format(key, counts[key])
 
 
 if __name__ == "__main__":

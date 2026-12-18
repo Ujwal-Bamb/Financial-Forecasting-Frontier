@@ -1,47 +1,53 @@
-# Spark Structured Streaming Results & Verification Report
+# Spark Structured Streaming Results and Verification Report
 
-**Scripts:** `streaming/scripts/generate_transactions.py`, `streaming/scripts/streaming_processor.py`, `streaming/scripts/test_streaming.py`  
-**Important Note:** All transaction events are **100% synthetic** and completely unrelated to `data/raw/bank.csv`. Threshold alerts are **demonstration alerts only**, not validated fraud detection.
+**Scripts:** `streaming/scripts/bank_chunk_stream_simulator.py`, `streaming/scripts/streaming_processor.py`, `streaming/scripts/test_streaming.py`
+**Notebook:** `streaming/notebooks/banking_streaming_demo.ipynb` (`12` cells, `6` code cells, `0` errors)
+**Important Note:** Source records come from sequential chunks of `data/raw/bank.csv` (`3` chunks × `100` rows = `300` rows). Because `bank.csv` has no original transaction timestamps, `event_timestamp` is **simulated** (`2`-second intervals starting `2026-12-11T12:00:00Z`). Predictions are **term-deposit subscription predictions (`yes` / `no`)**, not fraud detection.
 
----
+## 1. Environment and Configuration
 
-## 1. Test Environment & Configuration
+- **Windows Host:** Windows 11 (64-bit), Apache Spark `4.3.0` (`local[2]`), Python `3.13.8` (`.venv`)
+- **Linux Docker Runtime:** `banking-spark:4.3.0-python3.11` (Spark `4.3.0`, Python `3.11.18`, Java `21.0.13`)
+- **Input Chunks:** `data/streaming/bank_chunks/bank_chunk_01..03.csv` (`300` records total)
+- **Window Durations:** `10 seconds` and `1 minute` tumbling event-time windows
+- **Watermark Duration:** `30 seconds`
+- **Statistical Anomaly Rule:** `balance >= 10,000.0` (demonstration threshold only)
+- **Persisted ML Model:** `machine_learning/models/final_banking_model/spark_pipeline_model` (`22` stages, Tuned Logistic Regression, `duration` excluded)
 
-- **OS:** Windows 11 (64-bit)
-- **Spark Version:** `4.3.0` (`local[2]`)
-- **Python (`.venv`):** `3.13.8`
-- **Test Dataset:** `20` synthetic events (`seed=101`) across `2` JSON files in `data/streaming/incoming/` (followed by `60` demo events `seed=42` across `4` JSON files)
-- **Window Duration:** `5 minutes` (tumbling event-time window)
-- **Watermark Duration:** `2 minutes`
-- **Alert Threshold:** `>= 10,000.0` (`SYNTHETIC_HIGH_VALUE_DEMO_ALERT`)
-- **Outputs Saved:** `streaming/outputs/test_window_aggregations.csv`, `streaming/outputs/test_synthetic_alerts.csv`
+## 2. Windows Micro-Batch Simulation Results (`test_streaming.py`)
 
----
+- **Chunk Generation & Schema Validation:** `[PASS]` Created `3` CSV chunks (`300` rows) matching `BANK_CHUNK_SCHEMA` (`18` fields).
+- **Job Aggregations (`bank_chunk_job_agg.csv`):** `[PASS]` Aggregated `12` job categories with record counts, average balance, and average contact duration.
+- **10-Second Windows (`bank_chunk_10sec_windows.csv`):** `[PASS]` Produced `60` tumbling windows (`5` rows each, total = `300`).
+- **1-Minute Windows (`bank_chunk_1min_windows.csv`):** `[PASS]` Produced `10` tumbling windows (total = `300`).
+- **High-Balance Anomalies (`bank_chunk_anomalies.csv`):** `[PASS]` Flagged `6` records with `balance >= 10,000.0`.
+- **ML Feature Preparation & Rejection Check:** `[PASS]` Verified `300` valid / `0` rejected on clean chunks and `0` valid / `1` rejected (`missing_or_invalid_required_feature`) on a synthetic null-`age` record.
+- **Native Windows `readStream` Attempt:** `[BLOCKED]` Failed with `Py4JJavaError` (`NativeIO$Windows.access0` / missing `winutils.exe`).
 
-## 2. Verified Transformation Results (`test_streaming.py`)
+## 3. Linux Docker Structured Streaming and ML Scoring (`docker_streaming_ml.log`)
 
-- **Schema Validation:** `[PASS]` Explicit `StructType` (9 fields) read `20` rows cleanly.
-- **Timestamp Parsing & Windowed Aggregations:** `[PASS]` Produced `13` grouped `(window, city, channel)` rows; sum of `transaction_count = 20`.
+Executed `streaming_processor.py` in `banking-spark:4.3.0-python3.11` (`DOCKER_STREAMING_EXIT=0`) with `trigger(availableNow=True)` across four independent queries and checkpoints:
 
-Sample Aggregation Output:
-| window_start | window_end | city | channel | transaction_count | total_amount | avg_amount |
-| :--- | :--- | :--- | :--- | ---: | ---: | ---: |
-| `2026-12-11 15:30:00` | `2026-12-11 15:35:00` | Bengaluru | branch | 1 | 896.53 | 896.53 |
-| `2026-12-11 15:30:00` | `2026-12-11 15:35:00` | Bengaluru | pos_terminal | 1 | 122.85 | 122.85 |
-| `2026-12-11 15:30:00` | `2026-12-11 15:35:00` | Bengaluru | web_banking | 2 | 5364.53 | 2682.27 |
-| `2026-12-11 15:30:00` | `2026-12-11 15:35:00` | Chennai | pos_terminal | 1 | 3000.54 | 3000.54 |
-| `2026-12-11 15:30:00` | `2026-12-11 15:35:00` | Delhi | branch | 1 | 3918.21 | 3918.21 |
+| Query Name | Checkpoint Directory | Output Mode | Verified Result |
+| :--- | :--- | :--- | :--- |
+| `bank_1m_windows` | `data/streaming/checkpoints/bank_1m` | `update` | Recovered cleanly from offset `2` (`0` rows reprocessed); `state=True` |
+| `bank_job_agg` | `data/streaming/checkpoints/bank_job_agg` | `update` | Processed `300` rows across `12` jobs (`technician`: `57`, `avg_balance=1275.32`) |
+| `bank_10s_windows` | `data/streaming/checkpoints/bank_10s` | `update` | Emitted `60` 10-second windows (`5` rows per window) |
+| `bank_predictions` | `data/streaming/checkpoints/bank_predictions` | `append` | Loaded `22`-stage `PipelineModel`; scored `300` rows (`prob_no + prob_yes = 1.0000`) |
 
-- **Synthetic Threshold Alerts (`>= 10,000.0`):** `[PASS]` `2` alerts triggered:
-  - `SYNTH-TXN-101-00003` (`SYNTH-CUST-1049`, `39,370.95`, Hyderabad, `pos_terminal`, `travel`)
-  - `SYNTH-TXN-101-00011` (`SYNTH-CUST-1118`, `31,070.13`, Mumbai, `atm`, `groceries`)
+Sample verified predictions from `bank_predictions` (`docker_streaming_ml.log`):
 
----
+| Age | Job | Balance | `poutcome` | Actual `y` | Predicted `y` | `prob_no` | `prob_yes` |
+| ---: | :--- | ---: | :--- | :--- | :--- | ---: | ---: |
+| 30 | `unemployed` | 1787.0 | `unknown` | `no` | `yes` | 0.3257 | 0.6743 |
+| 33 | `services` | 4789.0 | `failure` | `no` | `no` | 0.6392 | 0.3608 |
+| 56 | `unemployed` | 3391.0 | `unknown` | `yes` | `yes` | 0.4918 | 0.5082 |
+| 34 | `technician` | 992.0 | `success` | `no` | `yes` | 0.1838 | 0.8162 |
 
-## 3. Live Structured Streaming & Checkpoint Verification Status
+## 4. Controlled Late-Event Watermark Demonstration (`docker_late_event_demo.log`)
 
-- **Status:** **BLOCKED on Windows host** (`BLOCKED_ON_WINDOWS_NATIVEIO: Py4JJavaError`).
-- **Exact Errors Observed:**
-  1. `spark.readStream.json(...)` failed with `java.lang.UnsatisfiedLinkError: 'boolean org.apache.hadoop.io.nativeio.NativeIO$Windows.access0(java.lang.String, int)'` inside `RawLocalFileSystem.listStatus()`.
-  2. `writeStream` checkpointing (`data/streaming/checkpoints/`) failed with `java.io.FileNotFoundException: HADOOP_HOME and hadoop.home.dir are unset` (`Shell.getWinUtilsPath()`).
-- **Resolution Path:** Run `streaming/scripts/streaming_processor.py` inside a Linux/Docker environment or configure official Hadoop `winutils.exe` + `hadoop.dll` under `HADOOP_HOME` on Windows.
+Executed in `banking-spark:4.3.0-python3.11` (`LATE_DEMO_EXIT=0`) using simulated timestamps and `.withWatermark("event_time", "30 seconds")`:
+
+- **Trigger 1:** Ingested events up to `2026-12-11T12:01:00Z`, advancing the watermark to `2026-12-11T12:00:30Z`.
+- **Trigger 2:** Ingested one on-time event (`12:00:45Z >= 12:00:30Z`) and one late event (`12:00:15Z < 12:00:30Z`).
+- **Observed Output:** Window `[2026-12-11 12:00:30, 2026-12-11 12:01:00)` emitted `event_count = 1`, `avg_balance = 4000.0`, and Spark state metrics recorded `numRowsDroppedByWatermark = 1`.

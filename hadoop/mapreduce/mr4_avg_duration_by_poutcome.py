@@ -12,7 +12,7 @@ def mapper(lines):
         poutcome = row[15].strip()
         try:
             duration = float(row[11])
-            yield f"{poutcome}\t{duration}"
+            yield "{}\t{}".format(poutcome, duration)
         except ValueError:
             continue
 
@@ -27,7 +27,7 @@ def reducer(mapped_lines):
             counts[parts[0]] += 1
     for poutcome in sorted(totals):
         avg = totals[poutcome] / counts[poutcome]
-        yield f"{poutcome}\t{avg:.2f}\t(count={counts[poutcome]})"
+        yield "{}\t{:.2f}\t(count={})".format(poutcome, avg, counts[poutcome])
 
 
 if __name__ == "__main__":

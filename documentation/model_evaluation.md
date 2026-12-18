@@ -1,7 +1,7 @@
 # Model Evaluation Report (Spark MLlib)
 
-**Notebook:** `machine_learning/notebooks/banking_ml.ipynb`  
-**Engine:** Apache Spark `4.3.0` (PySpark MLlib)  
+**Notebook:** `machine_learning/notebooks/banking_ml.ipynb`
+**Engine:** Apache Spark `4.3.0` (PySpark MLlib)
 **Test Set:** Stratified 20% holdout (`seed=42`, untouched during training & tuning; `864` rows: `771` `no`, `93` `yes`)
 
 ---

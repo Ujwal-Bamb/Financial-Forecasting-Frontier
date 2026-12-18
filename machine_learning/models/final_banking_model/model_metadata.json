@@ -1,13 +1,19 @@
 {
   "selected_model": "Logistic Regression (Tuned)",
   "spark_version": "4.3.0",
-  "spark_save_status": "WINDOWS_NATIVEIO_BLOCKED: Py4JJavaError",
+  "spark_save_status": "SAVED_SPARK_PIPELINE",
   "leakage_safe": true,
   "excluded_features": [
     "duration"
   ],
   "class_weights": {
-    "0.0": 0.566274388355528,
-    "1.0": 4.272196261682243
-  }
+    "0.0": 0.5661719233147805,
+    "1.0": 4.27803738317757
+  },
+  "spark_load_status": "LOADED_OK (stages=22)",
+  "best_regParam": 0.1,
+  "best_elasticNetParam": 0.0,
+  "best_mean_cv_roc_auc": 0.721122497376944,
+  "training_rows": 3662,
+  "test_rows": 859
 }

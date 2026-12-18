@@ -1,0 +1,14 @@
+{
+  "Model": "Decision Tree (Tuned)",
+  "Accuracy": 0.5553,
+  "Precision": 0.1535,
+  "Recall": 0.6882,
+  "F1": 0.251,
+  "ROC-AUC": 0.5731,
+  "PR-AUC": 0.3018,
+  "Training Time (s)": 103.31,
+  "TP": 64,
+  "FP": 353,
+  "TN": 413,
+  "FN": 29
+}

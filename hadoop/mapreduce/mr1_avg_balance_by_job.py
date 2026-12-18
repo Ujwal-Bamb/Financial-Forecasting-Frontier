@@ -12,7 +12,7 @@ def mapper(lines):
         job = row[1].strip()
         try:
             balance = float(row[5])
-            yield f"{job}\t{balance}"
+            yield "{}\t{}".format(job, balance)
         except ValueError:
             continue
 
@@ -29,7 +29,7 @@ def reducer(mapped_lines):
         counts[job] += 1
     for job in sorted(totals):
         avg = totals[job] / counts[job]
-        yield f"{job}\t{avg:.2f}\t(count={counts[job]})"
+        yield "{}\t{:.2f}\t(count={})".format(job, avg, counts[job])
 
 
 if __name__ == "__main__":

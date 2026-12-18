@@ -1,96 +1,65 @@
 # Official Requirement-by-Requirement Gap Audit
 
-**Project:** Financial Forecasting Frontier: Distributed ML  
-**Audit Date:** 2026-12-11  
+**Project:** Financial Forecasting Frontier: Distributed ML
 **Allowed Statuses:** `COMPLETE` | `PARTIAL` | `NOT IMPLEMENTED` | `BLOCKED` | `NOT VERIFIED`
+**Total Identifiers:** `74` (`H1`–`H5`, `Q1`–`Q13`, `E1`–`E18`, `M1`–`M14`, `P1`–`P12`, `S1`–`S12`)
 
----
+## Part 1: Hadoop and Hive (`H1`–`H5`, `Q1`–`Q13`)
 
-## Summary Counts (Across 45 Official Requirements)
+| ID | Requirement | File / Section | Status | Evidence / Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `H1` | MapReduce: Avg balance by `job` | `hadoop/mapreduce/mr1_avg_balance_by_job.py` | **COMPLETE** | `hadoop/outputs/cluster_mr1_output.txt` (`bank-namenode` exit `0`) |
+| `H2` | MapReduce: Housing loan count by `education` | `hadoop/mapreduce/mr2_housing_by_education.py` | **COMPLETE** | `hadoop/outputs/cluster_mr2_output.txt` (`bank-namenode` exit `0`) |
+| `H3` | MapReduce: Monthly contacts & `y` counts | `hadoop/mapreduce/mr3_monthly_subscription.py` | **PARTIAL** | Local output verified; `mr3_EXIT=0` in Docker before host restart |
+| `H4` | MapReduce: Avg duration by `poutcome` | `hadoop/mapreduce/mr4_avg_duration_by_poutcome.py` | **PARTIAL** | Local output verified; Docker cluster run pending manual retry |
+| `H5` | MapReduce: Age bracket vs. balance | `hadoop/mapreduce/mr5_age_vs_balance.py` | **PARTIAL** | Local output verified; Docker cluster run pending manual retry |
+| `Q1` | Hive DB `banking_data` & `client_info` table | `hive/sql/official_hive_queries.sql` | **COMPLETE** | Verified `4,521` rows in `bank-hiveserver2` |
+| `Q2` | Basic count & sample rows | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` |
+| `Q3` | Filter married clients with personal loan | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` |
+| `Q4` | Top 10 clients by balance | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`71,188` max) |
+| `Q5` | Average age by `job` | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`retired: 61.87`) |
+| `Q6` | Defaulted clients by `education` | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`secondary: 46`) |
+| `Q7` | Top 5 jobs by avg balance & subscription % | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`retired: 23.48%`) |
+| `Q8` | Month with most contacts & success rate | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`may: 1398, 6.65%`) |
+| `Q9` | Correlation between `age` and `balance` | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`0.0838`) |
+| `Q10` | Year-over-year contact trends | `hive/sql/official_hive_queries.sql` | **BLOCKED** | `bank.csv` has no `year` column (`day` and `month` only) |
+| `Q11` | Yearly balance anomalies by education | `hive/sql/official_hive_queries.sql` | **BLOCKED** | `bank.csv` has no `year` column |
+| `Q12` | Subscription rate by `poutcome` | `hive/sql/official_hive_queries.sql` | **NOT VERIFIED** | Pending manual Beeline run after transient Tez DNS error |
+| `Q13` | Average contact duration by `y` | `hive/sql/official_hive_queries.sql` | **NOT VERIFIED** | Pending manual Beeline run |
 
-- **COMPLETE:** `29`
-- **PARTIAL:** `11`
-- **NOT IMPLEMENTED:** `0`
-- **BLOCKED:** `2`
-- **NOT VERIFIED:** `3`
-- **Total:** `45`
+## Part 2: Spark EDA (`E1`–`E18`)
 
----
+| ID | Requirement | File / Section | Status | Evidence / Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `E1`–`E18` | All 18 Spark EDA requirements (schema, `balance > 1000`, `quarter`, `job` avg/median, marital counts, `age_group` UDF, education %, top 3 default jobs, string ops, job bar chart, peak month, avg duration, `age`-`balance` corr, credit default proportion/chart, contact success, Spark SQL temp view, duration leakage note, findings) | `spark/notebooks/banking_spark_eda.ipynb` (`46` cells), `spark/scripts/official_spark_eda_tasks.py` | **COMPLETE** | `spark/outputs/01..06_*.png`, `spark/outputs/official_eda_results.txt`, `documentation/eda_findings.md` |
 
-## Part 1: Hadoop and Hive (`Data Analysis and Management using Hadoop & Hive.docx`)
+## Part 3: Spark ML (`M1`–`M14`)
 
-| # | Requirement | Existing File / Section | Implementation Status | Execution Status | Evidence / Output Location | Missing Work | Recommended Action |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1.1 | HDFS directory `/banking_project/raw/` & `bank.csv` upload | `hadoop/scripts/upload_bank_data.ps1`, `hadoop/configuration/docker-compose.yml` | Implemented | **BLOCKED** | `hadoop/scripts/upload_bank_data.ps1` | Containers not started (`apache/hive:4.0.0` not pulled) | Pull `apache/hive:4.0.0`, run `start_hadoop.ps1` & `upload_bank_data.ps1` |
-| 1.2 | MapReduce 1: Average balance by job | `hadoop/mapreduce/mr1_avg_balance_by_job.py` | Implemented | **PARTIAL** | Local Python streaming test (`admin.: 1226.74`, `management: 1766.93`) | Not executed on Hadoop YARN/HDFS | Run via `hadoop-streaming` jar once HDFS/YARN is up |
-| 1.3 | MapReduce 2: Housing loan count per education | `hadoop/mapreduce/mr2_housing_by_education.py` | Implemented | **PARTIAL** | Local Python streaming test (`primary\|no: 295`, `secondary\|yes: 1430`) | Not executed on Hadoop YARN/HDFS | Run via `hadoop-streaming` jar once HDFS/YARN is up |
-| 1.4 | MapReduce 3: Monthly contacts & `y` subscription | `hadoop/mapreduce/mr3_monthly_subscription.py` | Implemented | **PARTIAL** | Local Python streaming test (`apr\|no: 237`, `apr\|yes: 56`) | Not executed on Hadoop YARN/HDFS | Run via `hadoop-streaming` jar once HDFS/YARN is up |
-| 1.5 | MapReduce 4: Avg contact duration by `poutcome` | `hadoop/mapreduce/mr4_avg_duration_by_poutcome.py` | Implemented | **PARTIAL** | Local Python streaming test (`success: 338.64`, `failure: 254.38`) | Not executed on Hadoop YARN/HDFS | Run via `hadoop-streaming` jar once HDFS/YARN is up |
-| 1.6 | MapReduce 5: Age vs balance relationship | `hadoop/mapreduce/mr5_age_vs_balance.py` | Implemented | **PARTIAL** | Local Python streaming test (`<30: 1058.10`, `30-60: 1426.88`, `>60: 2676.35`) | Not executed on Hadoop YARN/HDFS | Run via `hadoop-streaming` jar once HDFS/YARN is up |
-| 1.7 | Hive DB `banking_data`, table `client_info`, data load | `hive/sql/official_hive_queries.sql` (also `banking_analytics.bank_customers`) | Implemented | **NOT VERIFIED** | `hive/sql/official_hive_queries.sql` | Not executed against HiveServer2 | Start `bank-hiveserver2` and run via Beeline |
-| 1.8 | Hive Basic, Filtering, Aggregation, Complex, Correlation & Advanced queries | `hive/sql/official_hive_queries.sql` | Implemented | **NOT VERIFIED** | `hive/sql/official_hive_queries.sql` | Not executed against HiveServer2 | Execute via Beeline and save outputs |
-| 1.9 | Hive Trend (YoY contacts) & Anomaly (yearly balance by education) | `hive/sql/official_hive_queries.sql` | **PARTIAL** | **NOT VERIFIED** | `hive/sql/official_hive_queries.sql` | `bank.csv` has **no `year` column** (only `day` and `month`); monthly/education proxies provided | Document schema limitation in submission doc |
+| ID | Requirement | File / Section | Status | Evidence / Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `M1`–`M2` | Data loading, schema, missing-value strategy | `banking_ml.ipynb` (Cells 4–6), `data_preprocessing.py` | **COMPLETE** | `0` nulls, `0` duplicates, `Imputer` configured |
+| `M3` | Outlier analysis & retention rationale | `banking_ml.ipynb` (Cells 4–6), `banking_spark_eda.ipynb` | **COMPLETE** | IQR quantified; raw extreme values retained intentionally |
+| `M4`–`M6` | `duration` leakage exclusion, `pdays` cleaning, stratified 80/20 split | `banking_ml.ipynb` (Cells 4–5, 13–15) | **COMPLETE** | `Train=3662`, `Test=859`, training-only class weights |
+| `M7`–`M9` | `StringIndexer`, `OneHotEncoder`, `VectorAssembler`, `StandardScaler`, 3 baselines | `banking_ml.ipynb` (Cells 13–18) | **COMPLETE** | LR, DT, RF baseline metrics logged |
+| `M10`–`M11` | `ParamGridBuilder` + 3-fold `CrossValidator` & evaluation metrics | `banking_ml.ipynb` (Cells 19–34) | **COMPLETE** | `machine_learning/outputs/model_comparison.csv` & 4 PNGs |
+| `M12`–`M13` | Feature importance / coefficients & secondary `duration` leakage demo | `banking_ml.ipynb` (Cells 35–40) | **COMPLETE** | `feature_importance.csv`; `duration` inflates ROC-AUC to `0.8905` |
+| `M14` | `22`-stage `PipelineModel` persistence & standalone prediction | `train_and_persist_banking_model.py`, `predict_customer.py`, `banking_ml.ipynb` (Cells 41–44) | **COMPLETE** | Verified in Docker (`banking-spark:4.3.0-python3.11`); Windows kernel validates metadata |
 
----
+## Part 4: Data Parallelism (`P1`–`P12`)
 
-## Part 2: Spark EDA (`Exploratory Data Analysis (EDA) with Spark.docx`)
+| ID | Requirement | File / Section | Status | Evidence / Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `P1`–`P4` | Load dataset, inspect rows, `repartition(4)`/`(8)`, `coalesce(2)` | `data_parallelism_experiment.ipynb`, `partition_analysis.py` | **COMPLETE** | `parallelism/outputs/partition_distribution.csv` |
+| `P5`–`P6` | Parallel avg balance by `job` & physical plan inspection | `partition_analysis.py`, `data_parallelism_experiment.ipynb` | **COMPLETE** | `parallelism/outputs/physical_plan.txt` |
+| `P7` | Top 5 age groups by loan counts | `official_parallelism_tasks.py` | **PARTIAL** | `30-39: 1237`; `bank.csv` has binary `housing`/`loan` flags, not numeric loan amounts |
+| `P8`–`P9` | `repartition` vs. `coalesce` vs. cached timing benchmarks | `performance_comparison.py` | **COMPLETE** | `parallelism/outputs/performance_comparison.csv` |
+| `P10`–`P12` | Partitioned LR (`ROC-AUC = 0.7130`), `psutil` monitoring, `ThreadPoolExecutor` scheduling | `official_parallelism_tasks.py`, `data_parallelism_experiment.ipynb` | **COMPLETE** | `parallelism/outputs/resource_monitoring.csv`, `official_parallelism_results.txt` |
 
-| # | Requirement | Existing File / Section | Implementation Status | Execution Status | Evidence / Output Location | Missing Work | Recommended Action |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 2.1 | Load `bank.csv`, show rows, schema & numerical summary | `spark/notebooks/banking_spark_eda.ipynb` (Cells 3, 5, 9) | Implemented | **COMPLETE** | `banking_spark_eda.ipynb` (`4,521` rows × `17` cols) | None | None |
-| 2.2 | Filter clients with `balance > 1000` | `spark/scripts/official_spark_eda_tasks.py` | Implemented | **COMPLETE** | `spark/outputs/official_eda_results.txt` (`1,481 / 4,521`) | None | None |
-| 2.3 | Extract month & create `quarter` column | `spark/scripts/official_spark_eda_tasks.py` | Implemented | **COMPLETE** | `spark/outputs/official_eda_results.txt` (`Q1:419, Q2:2222, Q3:1391, Q4:489`) | None | None |
-| 2.4 | GroupBy `job`: average balance & median age | `spark/scripts/official_spark_eda_tasks.py` | Implemented | **COMPLETE** | `spark/outputs/official_eda_results.txt` (`retired: 2319.19, median 59`) | None | None |
-| 2.5 | Total clients per marital status who subscribed | `spark/notebooks/banking_spark_eda.ipynb` (Cell 13) | Implemented | **COMPLETE** | `banking_spark_eda.ipynb` (`married: 277, single: 167, divorced: 77`) | None | None |
-| 2.6 | UDF `age_group` (`<30`, `30-60`, `>60`) | `spark/scripts/official_spark_eda_tasks.py` | Implemented | **COMPLETE** | `spark/outputs/official_eda_results.txt` | None | None |
-| 2.7 | Subscription rate (%) by education level | `spark/notebooks/banking_spark_eda.ipynb` (Cell 13) | Implemented | **COMPLETE** | `banking_spark_eda.ipynb` (`tertiary: 14.30%`) | None | None |
-| 2.8 | Top 3 professions with highest loan default rate | `spark/scripts/official_spark_eda_tasks.py` | Implemented | **COMPLETE** | `spark/outputs/official_eda_results.txt` | None | None |
-| 2.9 | Concatenate `job_marital` & uppercase `contact` | `spark/scripts/official_spark_eda_tasks.py` | Implemented | **COMPLETE** | `spark/outputs/official_eda_results.txt` | None | None |
-| 2.10 | Convert to Pandas & bar plot count by job type | `spark/scripts/official_spark_eda_tasks.py` | Implemented | **COMPLETE** | `spark/outputs/06_official_eda_charts.png` | None | None |
-| 2.11 | Month with highest contacts & success rate; avg duration by `y` | `spark/notebooks/banking_spark_eda.ipynb` (Cells 16, 18) | Implemented | **COMPLETE** | `banking_spark_eda.ipynb` (`may: 1398, 6.65%`; `yes: 552.74s`) | None | None |
-| 2.12 | Correlation between `age` and `balance` | `spark/scripts/official_spark_eda_tasks.py` & `05_numerical_correlation.png` | Implemented | **COMPLETE** | `spark/outputs/official_eda_results.txt` | None | None |
-| 2.13 | Proportion with/without credit default + count visualization | `spark/scripts/official_spark_eda_tasks.py` | Implemented | **COMPLETE** | `spark/outputs/06_official_eda_charts.png` | None | None |
-| 2.14 | Contact method analysis (success rate by `contact`) | `spark/scripts/official_spark_eda_tasks.py` | Implemented | **COMPLETE** | `spark/outputs/official_eda_results.txt` | None | None |
-| 2.15 | Spark SQL `CREATE TEMPORARY VIEW` query | `spark/scripts/official_spark_eda_tasks.py` | Implemented | **COMPLETE** | `spark/outputs/official_eda_results.txt` | None | None |
+## Part 5: Real-Time Streaming (`S1`–`S12`)
 
----
-
-## Part 3: Spark ML (`Predictive Modeling for Banking Trends.docx`)
-
-| # | Requirement | Existing File / Section | Implementation Status | Execution Status | Evidence / Output Location | Missing Work | Recommended Action |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 3.1 | Load `bank.csv`, EDA, schema & first rows | `banking_ml.ipynb` & `banking_ml_submission.ipynb` | Implemented | **COMPLETE** | Executed notebooks | None | None |
-| 3.2 | Handle missing values (`Imputer` + null checks) | `data_preprocessing.py` & `banking_ml.ipynb` | Implemented | **COMPLETE** | `data/processed/bank_cleaned/` | None | None |
-| 3.3 | Handle outliers | `banking_spark_eda.ipynb` (IQR) & `data_preprocessing.py` | **PARTIAL** | **PARTIAL** | IQR outliers quantified in `eda_findings.md`; raw values retained intentionally for trees/scaling | No winsorization/clipping applied | Documented rationale in `model_evaluation.md` |
-| 3.4 | Categorical encoding (`StringIndexer`, `OneHotEncoder`) | `banking_ml.ipynb` (Cell 6) | Implemented | **COMPLETE** | `banking_ml.ipynb` | None | None |
-| 3.5 | Feature vector (`VectorAssembler`) | `banking_ml.ipynb` (Cell 6) | Implemented | **COMPLETE** | `banking_ml.ipynb` | None | None |
-| 3.6 | Classification models, train/test split & training | `banking_ml.ipynb` (LR, DT, RF) | Implemented | **COMPLETE** | `machine_learning/outputs/model_comparison.csv` | None | None |
-| 3.7 | Model evaluation on test dataset | `banking_ml.ipynb` & `model_evaluation.md` | Implemented | **COMPLETE** | `LR Tuned ROC-AUC = 0.7321, Recall = 0.6237` | None | None |
-| 3.8 | Hyperparameter tuning (`ParamGridBuilder`, `CrossValidator`) | `banking_ml.ipynb` (Cells 10–12) | Implemented | **COMPLETE** | `machine_learning/outputs/model_comparison.csv` | None | None |
-| 3.9 | Feature importances / coefficients analysis | `banking_ml.ipynb` & `model_interpretation.md` | Implemented | **COMPLETE** | `machine_learning/outputs/feature_importance.csv` | None | None |
-| 3.10 | Native Spark binary `PipelineModel` persistence | `machine_learning/models/final_banking_model/` | Implemented | **BLOCKED** | `model_metadata.json` (`WINDOWS_NATIVEIO_BLOCKED`) | `winutils.exe` missing on Windows | Save/load in Linux/Docker or install `winutils.exe` |
-
----
-
-## Part 4: Streaming (`Real-Time Transaction Analysis.docx`)
-
-| # | Requirement | Existing File / Section | Implementation Status | Execution Status | Evidence / Output Location | Missing Work | Recommended Action |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 4.1 | `bank.csv` chunk-stream simulation (`age`, `job`, `balance`, `duration`, `y`) & avg balance/duration by `job` | `streaming/scripts/bank_chunk_stream_simulator.py` | Implemented | **PARTIAL** | `streaming/outputs/bank_chunk_job_agg.csv` (tested in batch-simulation mode on 3 chunks / 300 rows) | Live `readStream` blocked on Windows without `winutils.exe` | Run in Linux/Docker for live file-stream mode |
-| 4.2 | Trained ML model integrated for per-record predictions on streamed chunks | `streaming/scripts/bank_chunk_stream_simulator.py` | Implemented | **PARTIAL** | `streaming/outputs/bank_chunk_predictions.csv` | Reconstructed LR model used in batch-simulation mode | Run in Linux/Docker with live stream |
-| 4.3 | Window operations (10s / 1m / 5m) & trend analysis | `streaming_processor.py`, `test_streaming.py`, `bank_chunk_stream_simulator.py` | Implemented | **PARTIAL** | `streaming/outputs/bank_chunk_1min_windows.csv`, `test_window_aggregations.csv` | Live `writeStream` checkpointing blocked on Windows | Run in Linux/Docker for live checkpointed windows |
-| 4.4 | Watermarking for late/out-of-order data | `streaming_processor.py` (`2 min`), `bank_chunk_stream_simulator.py` (`30 sec`) | Implemented | **PARTIAL** | `documentation/streaming_results.md` | Live `readStream` / `checkpointLocation` blocked on Windows | Run in Linux/Docker |
-| 4.5 | Separate synthetic transaction stream & demo alerts | `generate_transactions.py`, `banking_streaming_demo.ipynb` | Implemented | **COMPLETE** | `data/streaming/incoming/` (`60` events), `demo_synthetic_alerts.csv` (`8` alerts) | None (kept separate from `bank.csv`) | None |
-
----
-
-## Part 5: Data Parallelism (`Efficient Data Handling through Data Parallelism.docx`)
-
-| # | Requirement | Existing File / Section | Implementation Status | Execution Status | Evidence / Output Location | Missing Work | Recommended Action |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 5.1 | Load `bank.csv`, inspect rows, divide into partitions | `parallelism/scripts/partition_analysis.py`, `data_parallelism_experiment.ipynb` | Implemented | **COMPLETE** | `parallelism/outputs/partition_distribution.csv` | None | None |
-| 5.2 | Parallel average balance by `job` category | `parallelism/scripts/partition_analysis.py` | Implemented | **COMPLETE** | `parallelism/outputs/physical_plan.txt` | None | None |
-| 5.3 | Top 5 age groups with highest loan counts | `parallelism/scripts/official_parallelism_tasks.py` | Implemented | **PARTIAL** | `parallelism/outputs/official_parallelism_results.txt` (`30-39: 1237`) | `bank.csv` has binary `housing`/`loan` flags, not numeric loan amounts | Documented schema note |
-| 5.4 | Classification model training on partitioned train/test sets | `parallelism/scripts/official_parallelism_tasks.py` | Implemented | **COMPLETE** | `official_parallelism_results.txt` (`ROC-AUC = 0.7130` on 4 train / 2 test partitions) | None | None |
-| 5.5 | Resource monitoring (CPU & memory via `psutil`) | `parallelism/scripts/official_parallelism_tasks.py` | Implemented | **COMPLETE** | `parallelism/outputs/resource_monitoring.csv` | None | None |
-| 5.6 | Multiple parallel task management & scheduling | `parallelism/scripts/official_parallelism_tasks.py` (`ThreadPoolExecutor`) & `performance_comparison.py` | Implemented | **COMPLETE** | `official_parallelism_results.txt` (`job_groups=12, edu_groups=8`), `performance_comparison.csv` | None | None |
+| ID | Requirement | File / Section | Status | Evidence / Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `S1`–`S3` | Chunked `bank.csv` generation, explicit schema, simulated `event_timestamp` | `bank_chunk_stream_simulator.py`, `streaming_processor.py` | **COMPLETE** | `3` chunks × `100` rows in `data/streaming/bank_chunks/` |
+| `S4`–`S6` | Job avg balance/duration, `10s` & `1m` windows, high-balance anomaly rule | `streaming_processor.py`, `test_streaming.py` | **COMPLETE** | `streaming/outputs/*.csv` & `logs/docker_streaming_ml.log` |
+| `S7`–`S9` | Persisted `22`-stage ML scoring (`duration` excluded), invalid-record rejection, `vector_to_array` probs | `streaming_processor.py`, `banking_streaming_demo.ipynb` (Cells 4–5) | **COMPLETE** | `bank_predictions` checkpoint & `docker_streaming_ml.log` |
+| `S10`–`S12` | Controlled late-event watermark demo, Docker `availableNow=True`, independent checkpoint recovery | `streaming_processor.py`, `banking_streaming_demo.ipynb` (Cells 6–11) | **COMPLETE** | `numRowsDroppedByWatermark = 1`; `bank_1m`, `bank_job_agg`, `bank_10s`, `bank_predictions` verified |

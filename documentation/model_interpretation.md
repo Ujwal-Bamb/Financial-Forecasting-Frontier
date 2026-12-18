@@ -1,6 +1,6 @@
 # Model Interpretation & Banking Insights
 
-**Source:** `machine_learning/outputs/feature_importance.csv`  
+**Source:** `machine_learning/outputs/feature_importance.csv`
 **Models Analyzed:** Tuned Random Forest (feature importance) & Tuned Logistic Regression (standardized coefficients)
 
 ---

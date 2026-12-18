@@ -1,7 +1,7 @@
-Model,Accuracy,Precision,Recall,F1,ROC-AUC,Training Time (s),TP,FP,TN,FN
-Logistic Regression (Baseline),0.7037,0.2079,0.6237,0.3118,0.7393,33.35,58,221,550,35
-Decision Tree (Baseline),0.5764,0.1596,0.6882,0.2591,0.6062,11.14,64,337,434,29
-Random Forest (Baseline),0.7708,0.2464,0.5484,0.34,0.7284,24.74,51,156,615,42
-Logistic Regression (Tuned),0.7002,0.2057,0.6237,0.3093,0.7321,261.6,58,224,547,35
-Decision Tree (Tuned),0.6065,0.1707,0.6882,0.2735,0.6293,163.66,64,311,460,29
-Random Forest (Tuned),0.765,0.2356,0.5269,0.3256,0.7196,175.69,49,159,612,44
+Model,Accuracy,Precision,Recall,F1,ROC-AUC,PR-AUC,Training Time (s),TP,FP,TN,FN
+Logistic Regression (Baseline),0.7218,0.2171,0.6022,0.3191,0.7459,0.3367,36.75,56,202,564,37
+Decision Tree (Baseline),0.5588,0.1546,0.6882,0.2525,0.5724,0.2981,10.07,64,350,416,29
+Random Forest (Baseline),0.7765,0.2609,0.5806,0.36,0.7573,0.3718,10.47,54,153,613,39
+Logistic Regression (Tuned),0.7136,0.2135,0.6129,0.3167,0.7548,0.3333,198.9,57,210,556,36
+Decision Tree (Tuned),0.5553,0.1535,0.6882,0.251,0.5731,0.3018,103.31,64,353,413,29
+Random Forest (Tuned),0.7765,0.2609,0.5806,0.36,0.7573,0.3718,105.01,54,153,613,39

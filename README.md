@@ -1,75 +1,100 @@
 # Financial Forecasting Frontier: Distributed ML
 
-**Almabetter Masters in Data Science — Module 2 Capstone Project**
+**Program:** Almabetter — Masters in Data Science (ML Track Module 2 Capstone)
+**GitHub Repository:** `https://github.com/Ujwal-Bamb/Financial-Forecasting-Frontier`
 
----
+## 1. Project Overview and Business Problem
 
-## 1. Project Overview
+Retail banks run direct marketing campaigns to promote term-deposit subscriptions (`y = yes/no`). With a baseline conversion rate of `11.52%` (`521` of `4,521` customers), uniform outreach wastes agent capacity. This capstone implements five distributed data engineering and machine learning modules on `data/raw/bank.csv` using **Apache Hadoop**, **Apache Hive**, **Apache Spark**, **Spark MLlib**, **Data Parallelism**, and **Spark Structured Streaming**.
 
-**Financial Forecasting Frontier: Distributed ML** is an end-to-end banking analytics and term-deposit subscription prediction system built with **Apache Spark 4.3.0 (PySpark)** and **Spark MLlib**, alongside an independent **Spark Structured Streaming** demonstration on synthetic transaction events and **Spark Data Parallelism** benchmarks.
+## 2. Dataset Overview (`data/raw/bank.csv`)
 
-## 2. Business Problem
+- **Dimensions:** `4,521` rows × `17` columns (`0` nulls, `0` exact duplicates)
+- **Target (`y`):** `no` = `4,000` (`88.48%`), `yes` = `521` (`11.52%`)
+- **Schema Constraints:** Contains `day` and `month` only (no `year` column or original transaction timestamps); `balance` represents account balance, and `housing`/`loan` are binary (`yes`/`no`) flags rather than numeric loan amounts.
+- **Leakage Rule:** `duration` (last call length) is excluded from the primary pre-contact prediction model.
 
-Retail banks run direct marketing campaigns to promote term-deposit subscriptions, where baseline conversion is low (`11.52%` in `bank.csv`). Predicting **pre-contact** subscription propensity allows campaign teams to prioritize likely subscribers and reduce outreach waste.
+## 3. Five Project Parts (Official Order)
 
-## 3. Dataset Description (`data/raw/bank.csv`)
+1. **Part 1 — Hadoop and Hive:** HDFS ingestion (`/banking_project/raw/bank.csv`), five Python MapReduce jobs (`H1`–`H5`), and HiveQL analytics on `banking_data.client_info` (`Q1`–`Q13`).
+2. **Part 2 — Spark EDA:** Distributed exploratory analysis (`banking_spark_eda.ipynb`, `46` cells) and supplementary PySpark tasks (`official_spark_eda_tasks.py`) producing six charts in `spark/outputs/`.
+3. **Part 3 — Spark ML:** Leakage-safe preprocessing, Mann-Whitney U testing, 3-fold `CrossValidator` tuning across Logistic Regression, Decision Tree, and Random Forest (`banking_ml.ipynb`, `45` cells), and `22`-stage `PipelineModel` persistence in Docker (`predict_customer.py`).
+4. **Part 4 — Data Parallelism:** Partition distribution, physical plan inspection, `repartition` vs. `coalesce` benchmarks, partitioned Logistic Regression, and `psutil` CPU/memory monitoring (`data_parallelism_experiment.ipynb`, `9` cells).
+5. **Part 5 — Real-Time Streaming:** Chunked `bank.csv` streaming (`bank_chunk_stream_simulator.py`, `streaming_processor.py`, `banking_streaming_demo.ipynb`, `12` cells) with `10s`/`1m` windows, `30s` watermarking, late-event dropping, and live `22`-stage ML scoring in Linux Docker.
 
-- **Rows:** `4,521` | **Columns:** `17` | **Nulls:** `0` | **Duplicates:** `0`
-- **Target (`y`):** `no` (`4,000` / `88.48%`), `yes` (`521` / `11.52%`)
-- **Leakage Rule:** `duration` (last call length in seconds) is excluded from the primary prediction model because it is unknown before contacting a customer.
+## 4. Technology Stack
 
-## 4. Technologies
+- **Windows Host Environment:** Python `3.13.8` (`.venv` + `banking_venv_x` Jupyter kernel), OpenJDK `21.0.13.1` LTS, Apache Spark / PySpark `4.3.0`
+- **Python Libraries:** `pandas`, `numpy`, `matplotlib`, `seaborn`, `scikit-learn`, `pyarrow`, `psutil`, `jupyter`, `notebook`
+- **Linux Docker Environments:**
+  - `banking-spark:4.3.0-python3.11` (Spark `4.3.0`, Python `3.11.18`, Java `21.0.13`) for native `PipelineModel` persistence and live Structured Streaming
+  - `bank-namenode`, `bank-datanode` (`apache/hadoop:3.3.6`), and `bank-hiveserver2` (`apache/hive:4.0.0`) for HDFS, Hadoop Streaming, and Hive/Tez
 
-- **Python `3.13.8`** (`.venv` + `banking_venv` Jupyter kernel), **OpenJDK `21.0.13.1` LTS**
-- **Apache Spark / PySpark `4.3.0`** (Spark SQL, Spark MLlib, Structured Streaming)
-- **Supporting Libraries:** `pandas`, `numpy`, `matplotlib`, `seaborn`, `scikit-learn`, `pyarrow`, `scipy`, `jupyter`, `notebook`
-- **Configured (Not Active):** Apache Hadoop `3.3.6` & Apache Hive `4.0.0` via Docker Compose (`hadoop/configuration/docker-compose.yml`)
+## 5. System Architecture
 
-## 5. Folder Structure
+```mermaid
+flowchart TB
+    Data["data/raw/bank.csv<br/>(4,521 rows x 17 cols)"] --> P1["Part 1: Hadoop & Hive<br/>HDFS + mr1..mr5.py + HiveQL"]
+    Data --> P2["Part 2: Spark EDA<br/>banking_spark_eda.ipynb + official_spark_eda_tasks.py"]
+    Data --> P3["Part 3: Spark ML<br/>banking_ml.ipynb -> 22-stage spark_pipeline_model"]
+    Data --> P4["Part 4: Data Parallelism<br/>data_parallelism_experiment.ipynb + psutil monitoring"]
+    Data --> P5["Part 5: Real-Time Streaming<br/>streaming_processor.py + banking_streaming_demo.ipynb"]
+```
+
+## 6. Repository Structure
 
 ```text
 Financial Forecasting Frontier/
+├── README.md
+├── requirements.txt
+├── .gitignore
+├── bank.csv
 ├── data/
-│   ├── raw/                  # Immutable bank.csv copy
+│   ├── raw/bank.csv
 │   ├── processed/            # Leakage-safe Parquet (bank_cleaned/, bank_cleaned_with_duration/)
-│   └── streaming/            # Synthetic JSON batches (incoming/) & checkpoints/
-├── hadoop/                   # Docker Compose HDFS config & PowerShell scripts (unverified)
-├── hive/                     # HiveQL DDL & analytical queries (unverified)
+│   └── streaming/            # bank_chunks/ (CSV chunks) & checkpoints/
+├── hadoop/
+│   ├── configuration/        # docker-compose.yml, core-site.xml, hdfs-site.xml
+│   ├── mapreduce/            # mr1..mr5 Python MapReduce jobs
+│   ├── outputs/              # Local & cluster MapReduce outputs
+│   └── scripts/              # start_hadoop.ps1, stop_hadoop.ps1, upload_bank_data.ps1
+├── hive/
+│   ├── scripts/              # run_hive_queries.ps1
+│   ├── outputs/              # Verified Beeline query outputs
+│   └── sql/                  # create_database.sql, create_table.sql, official_hive_queries.sql
 ├── spark/
 │   ├── notebooks/            # banking_spark_eda.ipynb
-│   ├── scripts/              # spark_utils.py, inspect_bank_data.py, data_preprocessing.py, smoke_test_spark.py, test_python_worker.py
-│   └── outputs/              # 5 EDA PNG charts
+│   ├── scripts/              # spark_utils.py, inspect_bank_data.py, data_preprocessing.py, official_spark_eda_tasks.py
+│   └── outputs/              # 6 EDA PNGs & official_eda_results.txt
 ├── machine_learning/
-│   ├── notebooks/            # banking_ml.ipynb, banking_ml_submission.ipynb
-│   ├── models/               # final_banking_model/ (JSON metadata, metrics, feature_info)
+│   ├── notebooks/            # banking_ml.ipynb
+│   ├── models/               # final_banking_model/ (spark_pipeline_model + metadata JSONs)
 │   ├── outputs/              # model_comparison.csv, feature_importance.csv, 4 evaluation PNGs
-│   └── predict_customer.py   # Reconstructed Spark MLlib pipeline scoring script
-├── streaming/
-│   ├── notebooks/            # banking_streaming_demo.ipynb
-│   ├── scripts/              # generate_transactions.py, streaming_processor.py, test_streaming.py
-│   └── outputs/              # Aggregations CSV, alerts CSV, streaming_city_totals.png
+│   ├── scripts/              # train_and_persist_banking_model.py
+│   └── predict_customer.py
 ├── parallelism/
 │   ├── notebooks/            # data_parallelism_experiment.ipynb
-│   ├── scripts/              # partition_analysis.py, performance_comparison.py
-│   └── outputs/              # partition_distribution.csv, performance_comparison.csv, physical_plan.txt, benchmark PNG
-├── documentation/            # Audits, validation, EDA, evaluation, architecture, final report, checklist
-├── presentation/             # presentation_outline.md, presentation_script.md
-├── logs/
-├── .venv/
-├── requirements.txt
-└── README.md
+│   ├── scripts/              # partition_analysis.py, performance_comparison.py, official_parallelism_tasks.py
+│   └── outputs/              # partition_distribution.csv, performance_comparison.csv, resource_monitoring.csv
+├── streaming/
+│   ├── notebooks/            # banking_streaming_demo.ipynb
+│   ├── scripts/              # bank_chunk_stream_simulator.py, streaming_processor.py, test_streaming.py
+│   └── outputs/              # Chunk aggregations, 10s/1m windows, predictions, anomalies CSVs
+├── documentation/            # Capstone reports, architecture, audit, and execution guides
+└── presentation/             # presentation_outline.md, presentation_script.md
 ```
 
-## 6. Environment Setup & Windows `X:` Drive Mapping
-
-Because the project folder path contains spaces (`Financial Forecasting Frontier`) and the Windows hostname contains underscores, Spark commands should be executed from a mapped `X:` drive:
+## 7. Environment Setup and Execution
 
 ```powershell
-# Map X: once per Windows session (if not already mapped)
+# 1. Create and activate virtual environment
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+# 2. Map X: drive to avoid path-with-spaces issues in Spark
 subst X: "C:\Almabetter\Projects\Financial Forecasting Frontier"
 Set-Location X:\
-
-# Set Spark environment variables
 $env:PYSPARK_PYTHON = "X:\.venv\Scripts\python.exe"
 $env:PYSPARK_DRIVER_PYTHON = "X:\.venv\Scripts\python.exe"
 $env:SPARK_HOME = "X:\.venv\Lib\site-packages\pyspark"
@@ -77,52 +102,32 @@ $env:SPARK_LOCAL_IP = "127.0.0.1"
 $env:SPARK_LOCAL_HOSTNAME = "localhost"
 ```
 
-## 7. Verified Commands (Tested)
+See [Execution Guide](documentation/execution_guide.md) for module-by-module Windows and Docker commands.
 
-```powershell
-# 1. Spark smoke test
-X:\.venv\Scripts\python.exe X:\spark\scripts\smoke_test_spark.py
+## 8. Verified Highlights
 
-# 2. Dataset validation & leakage-safe preprocessing
-X:\.venv\Scripts\python.exe X:\spark\scripts\inspect_bank_data.py
-X:\.venv\Scripts\python.exe X:\spark\scripts\data_preprocessing.py
+- **Part 1 (Hadoop & Hive):** `H1`–`H2` (`cluster_mr1_output.txt`, `cluster_mr2_output.txt`) and Hive `Q1`–`Q9` (`hive_batch_a_results.txt`) verified in Docker; `Q10`–`Q11` blocked by missing `year` column.
+- **Part 2 (Spark EDA):** `1,481 / 4,521` clients have `balance > 1,000`; `poutcome = success` converts at `64.34%`; `retired` (`23.48%`) and `student` (`22.62%`) convert highest; `corr(age, balance) = 0.0838`.
+- **Part 3 (Spark ML):** `22`-stage `spark_pipeline_model` persisted and independently reloaded in Docker (`regParam = 0.1`, `elasticNetParam = 0.0`, mean CV ROC-AUC `0.721122`); `predict_customer.py` loads the saved artifact directly without retraining.
+- **Part 4 (Data Parallelism):** `repartition_1` median `0.9698s` vs. `repartition_8` `4.7435s`; `coalesce_8_to_2_cached` `0.4422s`; partitioned LR `ROC-AUC = 0.7130`.
+- **Part 5 (Real-Time Streaming):** `streaming_processor.py` verified in Docker across four independent checkpoints (`bank_1m`, `bank_job_agg`, `bank_10s`, `bank_predictions`) plus controlled late-event watermark dropping (`numRowsDroppedByWatermark = 1`).
 
-# 3. Execute notebooks (EDA, ML, Submission, Parallelism, Streaming Demo)
-X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\spark\notebooks\banking_spark_eda.ipynb --ExecutePreprocessor.kernel_name=banking_venv
-X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\machine_learning\notebooks\banking_ml.ipynb --ExecutePreprocessor.kernel_name=banking_venv --ExecutePreprocessor.timeout=600
-X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\machine_learning\notebooks\banking_ml_submission.ipynb --ExecutePreprocessor.kernel_name=banking_venv
-X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\parallelism\notebooks\data_parallelism_experiment.ipynb --ExecutePreprocessor.kernel_name=banking_venv
-X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\streaming\notebooks\banking_streaming_demo.ipynb --ExecutePreprocessor.kernel_name=banking_venv
+## 9. Important Limitations
 
-# 4. Customer prediction (reconstructed Spark MLlib pipeline)
-X:\.venv\Scripts\python.exe X:\machine_learning\predict_customer.py
+1. **Windows Native I/O (`winutils.exe` / `hadoop.dll`):** Native `PipelineModel.write()`/`load()` and live `readStream` checkpointing are blocked on Windows; both are verified in Linux Docker (`banking-spark:4.3.0-python3.11`).
+2. **Dataset Schema Constraints:** `bank.csv` lacks `year`, original transaction timestamps, and numeric loan amounts; streaming timestamps are simulated.
+3. **Local Spark Execution:** All Spark workloads ran on single-node `local[*]` / `local[2]`, not a multi-node cluster.
+4. **Remaining Part 1 Docker Tasks:** `H3`–`H5` cluster outputs and Hive `Q12`–`Q13` await manual Docker re-execution (`logs/` and `hadoop/outputs/` retain local runs).
 
-# 5. Synthetic streaming generator & tests
-X:\.venv\Scripts\python.exe X:\streaming\scripts\generate_transactions.py --num-events 60 --batch-size 15 --seed 42 --overwrite
-X:\.venv\Scripts\python.exe X:\streaming\scripts\test_streaming.py
+## 10. Documentation Navigation
 
-# 6. Data parallelism scripts
-X:\.venv\Scripts\python.exe X:\parallelism\scripts\partition_analysis.py
-X:\.venv\Scripts\python.exe X:\parallelism\scripts\performance_comparison.py
-```
-
-### Commands Requiring Additional Setup (Unverified on Host)
-- **Hadoop HDFS & Hive (Docker):** `hadoop/scripts/start_hadoop.ps1`, `upload_bank_data.ps1`, `hive/scripts/run_hive_queries.ps1` (requires pulling `apache/hive:4.0.0`).
-- **Live Structured Streaming File Source:** `streaming/scripts/streaming_processor.py` (blocked on Windows without `winutils.exe` / `hadoop.dll`; runs on Linux/Docker).
-
-## 8. Model Evaluation Summary (`banking_ml.ipynb`, Test Set `n = 864`)
-
-| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| Logistic Regression (Baseline) | 0.7037 | 0.2079 | 0.6237 | 0.3118 | 0.7393 |
-| Decision Tree (Baseline) | 0.5764 | 0.1596 | 0.6882 | 0.2591 | 0.6062 |
-| Random Forest (Baseline) | 0.7708 | 0.2464 | 0.5484 | 0.3400 | 0.7284 |
-| **Logistic Regression (Tuned)** | **0.7002** | **0.2057** | **0.6237** | **0.3093** | **0.7321** |
-| Decision Tree (Tuned) | 0.6065 | 0.1707 | 0.6882 | 0.2735 | 0.6293 |
-| Random Forest (Tuned) | 0.7650 | 0.2356 | 0.5269 | 0.3256 | 0.7196 |
-
-## 9. Known Limitations
-
-1. **Windows `winutils.exe` / `NativeIO`:** Blocks native Spark `PipelineModel.write()`/`load()` and live Structured Streaming file-source/checkpointing.
-2. **HDFS & Hive:** Docker configs and SQL scripts exist, but containers were not started and Hive queries were not executed.
-3. **Local Execution:** All Spark jobs ran on `local[*]` / `local[2]` on a single Windows machine, not a multi-node cluster.
+- [System Architecture](documentation/architecture.md)
+- [Dataset Validation](documentation/dataset_validation.md)
+- [Execution Guide](documentation/execution_guide.md)
+- [Spark EDA Findings](documentation/eda_findings.md)
+- [Model Evaluation](documentation/model_evaluation.md)
+- [Model Interpretation](documentation/model_interpretation.md)
+- [Streaming Results](documentation/streaming_results.md)
+- [Known Limitations](documentation/limitations.md)
+- [Official Requirement Gap Audit](documentation/official_requirement_gap_audit.md)
+- [Reflective Summary](documentation/reflective_summary.md)

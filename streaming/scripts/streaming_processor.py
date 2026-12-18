@@ -1,252 +1,764 @@
-"""
-Spark Structured Streaming Processor for Synthetic Banking Transactions.
 
-Reads JSON event files from data/streaming/incoming/ using an explicit schema,
-parses event timestamps, applies watermarking and 5-minute event-time window
-aggregations, and evaluates a synthetic high-value threshold alert (demo only).
+"""
+Spark Structured Streaming Processor for Chunked bank.csv Records.
+
+Reads chunked CSV files derived from data/raw/bank.csv with simulated
+event_timestamp values for event-time windowing and watermarking.
+
+Computes:
+  1. Average balance and duration by job.
+  2. 10-second and 1-minute event-time window counts and average balance.
+  3. High-balance records using a fixed demonstration threshold.
+  4. Event-time watermarking for late/out-of-order simulated events.
+  5. Predictions using the previously persisted Spark MLlib PipelineModel.
+
+Important:
+  - event_timestamp is simulated; the original dataset has no timestamp.
+  - duration is excluded from predictive model features.
+  - The prediction target is term-deposit subscription (y), not fraud.
+  - Numeric validation boundaries reflect the observed bank.csv dataset.
 """
 
 from __future__ import annotations
 
 import argparse
 import logging
-import os
 import sys
 from pathlib import Path
-from typing import Tuple
+from typing import Dict, Tuple
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from spark.scripts.spark_utils import configure_spark_env, build_local_spark_session
+from spark.scripts.spark_utils import (
+    configure_spark_env,
+    build_local_spark_session,
+)
 
 configure_spark_env()
+
+from pyspark.ml import PipelineModel
+from pyspark.ml.functions import vector_to_array
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
-from pyspark.sql.types import DoubleType, StringType, StructField, StructType
+from pyspark.sql.types import (
+    DoubleType,
+    IntegerType,
+    StringType,
+    StructField,
+    StructType,
+)
+
+CAT_COLS = [
+    "job",
+    "marital",
+    "education",
+    "default",
+    "housing",
+    "loan",
+    "contact",
+    "month",
+    "poutcome",
+]
+
+NUM_RAW_COLS = [
+    "age",
+    "balance",
+    "day",
+    "campaign",
+    "pdays",
+    "previous",
+]
+
+DEFAULT_MODEL_PATH = (
+    PROJECT_ROOT
+    / "machine_learning"
+    / "models"
+    / "final_banking_model"
+    / "spark_pipeline_model"
+)
+
+# Observed categorical values in the supplied bank.csv dataset.
+CATEGORY_VALUES = {
+    "job": [
+        "admin.",
+        "blue-collar",
+        "entrepreneur",
+        "housemaid",
+        "management",
+        "retired",
+        "self-employed",
+        "services",
+        "student",
+        "technician",
+        "unemployed",
+        "unknown",
+    ],
+    "marital": ["divorced", "married", "single"],
+    "education": ["primary", "secondary", "tertiary", "unknown"],
+    "default": ["no", "yes"],
+    "housing": ["no", "yes"],
+    "loan": ["no", "yes"],
+    "contact": ["cellular", "telephone", "unknown"],
+    "month": [
+        "apr", "aug", "dec", "feb", "jan", "jul",
+        "jun", "mar", "may", "nov", "oct", "sep",
+    ],
+    "poutcome": ["failure", "other", "success", "unknown"],
+}
+
+# Observed numeric boundaries in bank.csv.
+# These are dataset validation boundaries, not universal business rules.
+NUMERIC_RANGES = {
+    "age": (19, 87),
+    "balance": (-3313, 71188),
+    "day": (1, 31),
+    "campaign": (1, 50),
+    "pdays": (-1, 871),
+    "previous": (0, 25),
+}
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
 )
+
 logger = logging.getLogger("streaming_processor")
 
-TRANSACTION_SCHEMA = StructType(
+
+BANK_CHUNK_SCHEMA = StructType(
     [
-        StructField("transaction_id", StringType(), nullable=False),
-        StructField("customer_id", StringType(), nullable=False),
-        StructField("transaction_amount", DoubleType(), nullable=False),
-        StructField("merchant_category", StringType(), nullable=True),
-        StructField("transaction_type", StringType(), nullable=True),
-        StructField("transaction_timestamp", StringType(), nullable=False),
-        StructField("transaction_status", StringType(), nullable=True),
-        StructField("channel", StringType(), nullable=True),
-        StructField("city", StringType(), nullable=True),
+        StructField("age", IntegerType(), nullable=True),
+        StructField("job", StringType(), nullable=True),
+        StructField("marital", StringType(), nullable=True),
+        StructField("education", StringType(), nullable=True),
+        StructField("default", StringType(), nullable=True),
+        StructField("balance", DoubleType(), nullable=True),
+        StructField("housing", StringType(), nullable=True),
+        StructField("loan", StringType(), nullable=True),
+        StructField("contact", StringType(), nullable=True),
+        StructField("day", IntegerType(), nullable=True),
+        StructField("month", StringType(), nullable=True),
+        StructField("duration", DoubleType(), nullable=True),
+        StructField("campaign", IntegerType(), nullable=True),
+        StructField("pdays", IntegerType(), nullable=True),
+        StructField("previous", IntegerType(), nullable=True),
+        StructField("poutcome", StringType(), nullable=True),
+        StructField("y", StringType(), nullable=True),
+        StructField("event_timestamp", StringType(), nullable=True),
     ]
 )
 
 
-def build_spark_session(app_name: str = "BankingStructuredStreaming") -> SparkSession:
-    """Create a Windows-safe local SparkSession with explicit Python worker config."""
+def build_spark_session(
+    app_name: str = "BankChunkStructuredStreaming",
+) -> SparkSession:
+    """Build the local Spark session used by the streaming demonstrations."""
+
     return build_local_spark_session(
         app_name=app_name,
         master="local[2]",
-        extra_configs={"spark.sql.shuffle.partitions": "2"},
+        extra_configs={
+            "spark.sql.shuffle.partitions": "2",
+        },
     )
 
 
-def transform_transactions(
+def transform_bank_stream(
     raw_df: DataFrame,
-    window_duration: str = "5 minutes",
-    watermark_duration: str = "2 minutes",
-    alert_threshold: float = 10000.0,
-) -> Tuple[DataFrame, DataFrame]:
+    watermark_duration: str = "30 seconds",
+    anomaly_balance_threshold: float = 10000.0,
+) -> Tuple[DataFrame, DataFrame, DataFrame, DataFrame]:
     """
-    Pure transformation logic for event-time window aggregations and synthetic threshold alerts.
-    Returns (windowed_aggregations_df, synthetic_alerts_df).
+    Transform bank.csv chunk records.
+
+    Returns:
+        job_agg_df:
+            Average balance and duration grouped by job.
+
+        win_10s_df:
+            10-second event-time window counts and average balance.
+
+        win_1m_df:
+            1-minute event-time window counts and average balance.
+
+        anomalies_df:
+            Records whose account balance is at least the specified threshold.
+
+    Watermarking is applied to event-time window aggregations.
+    The job-level aggregation is not an event-time window aggregation.
     """
-    parsed_df = raw_df.withColumn(
-        "event_time", F.to_timestamp(F.col("transaction_timestamp"))
-    ).filter(F.col("event_time").isNotNull())
 
-    watermarked_df = parsed_df.withWatermark("event_time", watermark_duration)
+    required_columns = {
+        "event_timestamp",
+        "job",
+        "balance",
+        "duration",
+        "age",
+        "y",
+    }
 
-    agg_df = (
-        watermarked_df.groupBy(
-            F.window(F.col("event_time"), window_duration).alias("time_window"),
-            F.col("city"),
-            F.col("channel"),
+    missing = required_columns.difference(raw_df.columns)
+
+    if missing:
+        raise ValueError(
+            f"Missing columns required for stream transformation: "
+            f"{sorted(missing)}"
+        )
+
+    parsed = (
+        raw_df
+        .withColumn(
+            "event_time",
+            F.to_timestamp(F.col("event_timestamp")),
+        )
+        .filter(F.col("event_time").isNotNull())
+    )
+
+    # Job aggregation is a regular keyed aggregation.
+    # It does not use the event-time watermark.
+    job_agg_df = (
+        parsed
+        .groupBy("job")
+        .agg(
+            F.count("*").alias("record_count"),
+            F.round(F.avg("balance"), 2).alias("avg_balance"),
+            F.round(F.avg("duration"), 2).alias("avg_duration_sec"),
+        )
+    )
+
+    # Watermark applies to event-time window aggregations.
+    watermarked = parsed.withWatermark(
+        "event_time",
+        watermark_duration,
+    )
+
+    win_10s_df = (
+        watermarked
+        .groupBy(
+            F.window("event_time", "10 seconds").alias("w")
         )
         .agg(
-            F.count("transaction_id").alias("transaction_count"),
-            F.round(F.sum("transaction_amount"), 2).alias("total_amount"),
-            F.round(F.avg("transaction_amount"), 2).alias("avg_amount"),
+            F.count("*").alias("tx_count"),
+            F.round(F.avg("balance"), 2).alias("avg_balance"),
         )
         .select(
-            F.col("time_window.start").cast("string").alias("window_start"),
-            F.col("time_window.end").cast("string").alias("window_end"),
-            "city",
-            "channel",
-            "transaction_count",
-            "total_amount",
-            "avg_amount",
+            F.col("w.start").cast("string").alias("window_start"),
+            F.col("w.end").cast("string").alias("window_end"),
+            "tx_count",
+            "avg_balance",
         )
     )
 
-    alerts_df = parsed_df.filter(F.col("transaction_amount") >= F.lit(alert_threshold)).select(
-        "transaction_id",
-        "customer_id",
-        "transaction_amount",
-        "city",
-        "channel",
-        "merchant_category",
-        F.col("event_time").cast("string").alias("event_time"),
-        F.lit("SYNTHETIC_HIGH_VALUE_DEMO_ALERT").alias("alert_type"),
+    win_1m_df = (
+        watermarked
+        .groupBy(
+            F.window("event_time", "1 minute").alias("w")
+        )
+        .agg(
+            F.count("*").alias("tx_count"),
+            F.round(F.avg("balance"), 2).alias("avg_balance"),
+        )
+        .select(
+            F.col("w.start").cast("string").alias("window_start"),
+            F.col("w.end").cast("string").alias("window_end"),
+            "tx_count",
+            "avg_balance",
+        )
     )
-    return agg_df, alerts_df
+
+    # Fixed threshold used for this demonstration.
+    anomalies_df = (
+        parsed
+        .filter(
+            F.col("balance") >= F.lit(anomaly_balance_threshold)
+        )
+        .select(
+            "age",
+            "job",
+            "balance",
+            "duration",
+            "y",
+            F.col("event_time").cast("string").alias("event_time"),
+        )
+    )
+
+    return job_agg_df, win_10s_df, win_1m_df, anomalies_df
 
 
-def _write_batch_csv(batch_df: DataFrame, batch_id: int, out_dir: Path, prefix: str) -> None:
-    """Persist micro-batch DataFrame to CSV using Pandas (avoids Windows winutils.exe sink issue)."""
-    pdf = batch_df.toPandas()
-    if pdf.empty:
-        return
-    out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / f"{prefix}_batch_{batch_id:04d}.csv"
-    pdf.to_csv(target, index=False)
-    logger.info("Persisted %d rows to %s", len(pdf), target)
+def load_persisted_pipeline_model(
+    model_path: Path = DEFAULT_MODEL_PATH,
+) -> PipelineModel:
+    """
+    Load the previously trained Spark MLlib PipelineModel.
+
+    This function never trains or reconstructs a model.
+    """
+
+    if not model_path.exists():
+        raise FileNotFoundError(
+            f"Persisted Spark PipelineModel not found: {model_path}"
+        )
+
+    model = PipelineModel.load(str(model_path))
+
+    logger.info(
+        "Successfully loaded persisted PipelineModel with %d stages.",
+        len(model.stages),
+    )
+
+    return model
 
 
-def run_streaming(
+def prepare_ml_streaming_features(
+    raw_df: DataFrame,
+) -> Tuple[DataFrame, DataFrame]:
+    """
+    Validate and prepare streaming records for the persisted MLlib model.
+
+    Validation includes:
+      - Required predictive feature columns.
+      - Missing and invalid numerical values.
+      - Observed numerical dataset boundaries.
+      - Categorical vocabulary validation.
+      - Optional target validation when y is present.
+
+    Feature preparation:
+      - Lowercase and trim categorical fields.
+      - Exclude duration from model features.
+      - Convert pdays=-1 into pdays_clean=0.
+      - Create was_previously_contacted.
+
+    Returns:
+        valid_df, rejected_df
+
+    Invalid records are retained in rejected_df with a rejection_reason.
+    """
+
+    required_columns = set(CAT_COLS + NUM_RAW_COLS)
+
+    missing_columns = required_columns.difference(raw_df.columns)
+
+    if missing_columns:
+        raise ValueError(
+            "Input DataFrame is missing required ML feature columns: "
+            f"{sorted(missing_columns)}"
+        )
+
+    df = raw_df
+
+    # Normalize categorical features.
+    for col_name in CAT_COLS:
+        df = df.withColumn(
+            col_name,
+            F.lower(
+                F.trim(
+                    F.col(col_name).cast("string")
+                )
+            ),
+        )
+
+    # Normalize optional target.
+    if "y" in df.columns:
+        df = df.withColumn(
+            "y",
+            F.lower(
+                F.trim(
+                    F.col("y").cast("string")
+                )
+            ),
+        )
+
+    invalid_conditions = []
+
+    # Numeric null, NaN and range validation.
+    for col_name in NUM_RAW_COLS:
+        numeric_col = F.col(col_name).cast("double")
+
+        lower, upper = NUMERIC_RANGES[col_name]
+
+        invalid_condition = (
+            numeric_col.isNull()
+            | F.isnan(numeric_col)
+            | (numeric_col < F.lit(lower))
+            | (numeric_col > F.lit(upper))
+        )
+
+        invalid_conditions.append(
+            (
+                col_name,
+                invalid_condition,
+            )
+        )
+
+    # Categorical vocabulary validation.
+    for col_name in CAT_COLS:
+        allowed_values = CATEGORY_VALUES[col_name]
+
+        invalid_condition = (
+            F.col(col_name).isNull()
+            | (F.length(F.col(col_name)) == 0)
+            | (~F.col(col_name).isin(allowed_values))
+        )
+
+        invalid_conditions.append(
+            (
+                col_name,
+                invalid_condition,
+            )
+        )
+
+    # y is optional for prediction. If supplied, it must be yes/no.
+    if "y" in df.columns:
+        invalid_y = (
+            F.col("y").isNotNull()
+            & (~F.col("y").isin(["yes", "no"]))
+        )
+
+        invalid_conditions.append(
+            (
+                "y",
+                invalid_y,
+            )
+        )
+
+    # Create an individual reason for every invalid field.
+    reason_expressions = [
+        F.when(
+            condition,
+            F.lit(column_name),
+        )
+        for column_name, condition in invalid_conditions
+    ]
+
+    df_with_reasons = df.withColumn(
+        "rejection_reason",
+        F.concat_ws(
+            ", ",
+            *reason_expressions,
+        ),
+    )
+
+    rejected_df = (
+        df_with_reasons
+        .filter(F.length(F.col("rejection_reason")) > 0)
+    )
+
+    valid_df = (
+        df_with_reasons
+        .filter(F.length(F.col("rejection_reason")) == 0)
+        .drop("rejection_reason")
+        .withColumn(
+            "was_previously_contacted",
+            F.when(F.col("pdays") == -1, 0).otherwise(1),
+        )
+        .withColumn(
+            "pdays_clean",
+            F.when(F.col("pdays") == -1, 0).otherwise(F.col("pdays")),
+        )
+    )
+
+    return valid_df, rejected_df
+
+
+def score_bank_stream(
+    raw_df: DataFrame,
+    model: PipelineModel,
+) -> Tuple[DataFrame, DataFrame]:
+    """
+    Score streaming records using the persisted PipelineModel.
+
+    duration is excluded from model input to avoid post-contact leakage.
+
+    Returns:
+        predictions_df, rejected_df
+    """
+
+    valid_df, rejected_df = prepare_ml_streaming_features(raw_df)
+
+    model_input_df = (
+        valid_df.drop("duration")
+        if "duration" in valid_df.columns
+        else valid_df
+    )
+
+    scored = (
+        model
+        .transform(model_input_df)
+        .withColumn(
+            "prob_arr",
+            vector_to_array(F.col("probability")),
+        )
+    )
+
+    keep_cols = [
+        column
+        for column in [
+            "age",
+            "job",
+            "marital",
+            "education",
+            "balance",
+            "poutcome",
+            "y",
+            "event_timestamp",
+        ]
+        if column in scored.columns
+    ]
+
+    predictions_df = scored.select(
+        *keep_cols,
+        F.col("prediction")
+        .cast("double")
+        .alias("prediction_class"),
+        F.when(
+            F.col("prediction") == 1.0,
+            F.lit("yes"),
+        )
+        .otherwise(F.lit("no"))
+        .alias("predicted_y"),
+        F.round(
+            F.col("prob_arr").getItem(0),
+            4,
+        ).alias("prob_no"),
+        F.round(
+            F.col("prob_arr").getItem(1),
+            4,
+        ).alias("prob_yes"),
+    )
+
+    return predictions_df, rejected_df
+
+
+def run_live_structured_streaming(
     input_dir: Path,
-    output_dir: Path,
     checkpoint_dir: Path,
-    window_duration: str = "5 minutes",
-    watermark_duration: str = "2 minutes",
-    alert_threshold: float = 10000.0,
-    demo_console: bool = True,
-    available_now: bool = True,
-    timeout_seconds: int = 30,
-) -> dict:
-    """Execute Spark Structured Streaming queries and shut down gracefully."""
-    if not input_dir.exists():
-        raise FileNotFoundError(f"Streaming input directory does not exist: {input_dir}")
+    watermark_duration: str = "30 seconds",
+    model_path: Path = DEFAULT_MODEL_PATH,
+    include_predictions: bool = True,
+    include_extra_aggs: bool = True,
+) -> Dict[str, dict]:
+    """
+    Execute genuine Spark Structured Streaming readStream queries.
 
-    agg_out = output_dir / "aggregations"
-    alert_out = output_dir / "alerts"
-    agg_ckpt = checkpoint_dir / "aggregations"
-    alert_ckpt = checkpoint_dir / "alerts"
-    agg_ckpt.mkdir(parents=True, exist_ok=True)
-    alert_ckpt.mkdir(parents=True, exist_ok=True)
+    Each query has its own checkpoint directory.
+
+    Existing checkpoint directory names are preserved:
+      - bank_1m
+      - bank_job_agg
+      - bank_10s
+      - bank_predictions
+
+    availableNow=True processes available input files and then terminates.
+    """
+
+    if not input_dir.exists():
+        raise FileNotFoundError(
+            f"Input directory not found: {input_dir}"
+        )
+
+    if not input_dir.is_dir():
+        raise NotADirectoryError(
+            f"Input path is not a directory: {input_dir}"
+        )
 
     spark = build_spark_session()
     spark.sparkContext.setLogLevel("WARN")
+
     queries = []
+    progress: Dict[str, dict] = {}
 
     try:
-        raw_stream = (
-            spark.readStream.schema(TRANSACTION_SCHEMA)
-            .option("maxFilesPerTrigger", 2)
-            .json(str(input_dir))
-        )
 
-        agg_df, alerts_df = transform_transactions(
-            raw_stream,
-            window_duration=window_duration,
+        def _new_stream() -> DataFrame:
+            return (
+                spark.readStream
+                .schema(BANK_CHUNK_SCHEMA)
+                .option("header", "true")
+                .option("maxFilesPerTrigger", 1)
+                .csv(str(input_dir))
+            )
+
+        # ---------------------------------------------------------
+        # 1. One-minute event-time aggregation.
+        # ---------------------------------------------------------
+
+        _, _, win_1m_df, _ = transform_bank_stream(
+            _new_stream(),
             watermark_duration=watermark_duration,
-            alert_threshold=alert_threshold,
         )
 
-        agg_writer = (
-            agg_df.writeStream.queryName("banking_window_aggregations")
+        q_1m = (
+            win_1m_df.writeStream
+            .queryName("bank_1m_windows")
             .outputMode("update")
-            .option("checkpointLocation", str(agg_ckpt))
-            .foreachBatch(lambda df, bid: _write_batch_csv(df, bid, agg_out, "aggregations"))
+            .format("console")
+            .option(
+                "checkpointLocation",
+                str(checkpoint_dir / "bank_1m"),
+            )
+            .trigger(availableNow=True)
+            .start()
         )
-        alert_writer = (
-            alerts_df.writeStream.queryName("banking_synthetic_alerts")
-            .outputMode("append")
-            .option("checkpointLocation", str(alert_ckpt))
-            .foreachBatch(lambda df, bid: _write_batch_csv(df, bid, alert_out, "alerts"))
-        )
 
-        if available_now:
-            agg_writer = agg_writer.trigger(availableNow=True)
-            alert_writer = alert_writer.trigger(availableNow=True)
-        else:
-            agg_writer = agg_writer.trigger(processingTime="2 seconds")
-            alert_writer = alert_writer.trigger(processingTime="2 seconds")
+        queries.append(q_1m)
+        q_1m.awaitTermination()
 
-        q_agg = agg_writer.start()
-        q_alert = alert_writer.start()
-        queries = [q_agg, q_alert]
+        progress["bank_1m_windows"] = q_1m.lastProgress
 
-        if demo_console:
-            q_console = (
-                alerts_df.writeStream.queryName("banking_alerts_console")
-                .outputMode("append")
+        # ---------------------------------------------------------
+        # 2. Job-level aggregation and 10-second windows.
+        # ---------------------------------------------------------
+
+        if include_extra_aggs:
+
+            job_agg_df, _, _, _ = transform_bank_stream(
+                _new_stream(),
+                watermark_duration=watermark_duration,
+            )
+
+            q_job = (
+                job_agg_df.writeStream
+                .queryName("bank_job_agg")
+                .outputMode("update")
                 .format("console")
                 .option("truncate", "false")
-                .trigger(availableNow=True if available_now else False)
+                .option(
+                    "checkpointLocation",
+                    str(checkpoint_dir / "bank_job_agg"),
+                )
+                .trigger(availableNow=True)
                 .start()
             )
-            queries.append(q_console)
 
-        for q in queries:
-            if available_now:
-                q.awaitTermination()
-            else:
-                q.awaitTermination(timeout_seconds)
+            queries.append(q_job)
+            q_job.awaitTermination()
 
-        status_summary = {
-            q.name: {
-                "isActive": q.isActive,
-                "lastProgress": q.lastProgress.get("numInputRows") if q.lastProgress else 0,
-            }
-            for q in queries
-        }
-        logger.info("Streaming execution completed. Query summary: %s", status_summary)
-        return status_summary
+            progress["bank_job_agg"] = q_job.lastProgress
+
+            _, win_10s_df, _, _ = transform_bank_stream(
+                _new_stream(),
+                watermark_duration=watermark_duration,
+            )
+
+            q_10s = (
+                win_10s_df.writeStream
+                .queryName("bank_10s_windows")
+                .outputMode("update")
+                .format("console")
+                .option("truncate", "false")
+                .option(
+                    "checkpointLocation",
+                    str(checkpoint_dir / "bank_10s"),
+                )
+                .trigger(availableNow=True)
+                .start()
+            )
+
+            queries.append(q_10s)
+            q_10s.awaitTermination()
+
+            progress["bank_10s_windows"] = q_10s.lastProgress
+
+        # ---------------------------------------------------------
+        # 3. Persisted MLlib model scoring.
+        # ---------------------------------------------------------
+
+        if include_predictions:
+
+            model = load_persisted_pipeline_model(model_path)
+
+            logger.info(
+                "Loaded persisted PipelineModel (%d stages) from %s",
+                len(model.stages),
+                model_path,
+            )
+
+            predictions_df, rejected_df = score_bank_stream(
+                _new_stream(),
+                model,
+            )
+
+            q_pred = (
+                predictions_df.writeStream
+                .queryName("bank_predictions")
+                .outputMode("append")
+                .format("console")
+                .option("numRows", 10)
+                .option("truncate", "false")
+                .option(
+                    "checkpointLocation",
+                    str(checkpoint_dir / "bank_predictions"),
+                )
+                .trigger(availableNow=True)
+                .start()
+            )
+
+            queries.append(q_pred)
+            q_pred.awaitTermination()
+
+            progress["bank_predictions"] = q_pred.lastProgress
+
+            logger.info(
+                "Prediction query completed. Rejected records are "
+                "available through score_bank_stream's rejected_df."
+            )
+
+        return progress
+
     finally:
-        for q in queries:
-            if q.isActive:
-                q.stop()
+
+        for query in queries:
+            if query.isActive:
+                query.stop()
+
         spark.stop()
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Spark Structured Streaming processor for synthetic transactions.")
-    parser.add_argument("--input-dir", type=str, default="data/streaming/incoming")
-    parser.add_argument("--output-dir", type=str, default="streaming/outputs")
-    parser.add_argument("--checkpoint-dir", type=str, default="data/streaming/checkpoints")
-    parser.add_argument("--window", type=str, default="5 minutes")
-    parser.add_argument("--watermark", type=str, default="2 minutes")
-    parser.add_argument("--alert-threshold", type=float, default=10000.0)
-    parser.add_argument("--no-console", action="store_true")
-    parser.add_argument("--timeout", type=int, default=30)
-    parser.add_argument("--continuous", action="store_true", help="Run micro-batches until --timeout instead of availableNow.")
-    return parser.parse_args()
-
-
 def main() -> int:
-    args = parse_args()
-    project_root = Path(__file__).resolve().parents[2]
-    in_dir = Path(args.input_dir) if Path(args.input_dir).is_absolute() else project_root / args.input_dir
-    out_dir = Path(args.output_dir) if Path(args.output_dir).is_absolute() else project_root / args.output_dir
-    ckpt_dir = Path(args.checkpoint_dir) if Path(args.checkpoint_dir).is_absolute() else project_root / args.checkpoint_dir
-
-    run_streaming(
-        input_dir=in_dir,
-        output_dir=out_dir,
-        checkpoint_dir=ckpt_dir,
-        window_duration=args.window,
-        watermark_duration=args.watermark,
-        alert_threshold=args.alert_threshold,
-        demo_console=not args.no_console,
-        available_now=not args.continuous,
-        timeout_seconds=args.timeout,
+    parser = argparse.ArgumentParser(
+        description=(
+            "Spark Structured Streaming processor for bank.csv chunks."
+        )
     )
+
+    parser.add_argument(
+        "--input-dir",
+        type=str,
+        default="data/streaming/bank_chunks",
+    )
+
+    parser.add_argument(
+        "--checkpoint-dir",
+        type=str,
+        default="data/streaming/checkpoints",
+    )
+
+    args = parser.parse_args()
+
+    input_path = Path(args.input_dir)
+
+    checkpoint_path = Path(args.checkpoint_dir)
+
+    input_dir = (
+        input_path
+        if input_path.is_absolute()
+        else PROJECT_ROOT / input_path
+    )
+
+    checkpoint_dir = (
+        checkpoint_path
+        if checkpoint_path.is_absolute()
+        else PROJECT_ROOT / checkpoint_path
+    )
+
+    run_live_structured_streaming(
+        input_dir=input_dir,
+        checkpoint_dir=checkpoint_dir,
+    )
+
     return 0
 
 
