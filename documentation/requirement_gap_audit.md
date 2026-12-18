@@ -13,25 +13,25 @@
 | `H3` | MapReduce: Monthly contacts & `y` counts | `hadoop/mapreduce/mr3_monthly_subscription.py` | **PARTIAL** | Local output verified; `mr3_EXIT=0` in Docker before host restart |
 | `H4` | MapReduce: Avg duration by `poutcome` | `hadoop/mapreduce/mr4_avg_duration_by_poutcome.py` | **PARTIAL** | Local output verified; Docker cluster run pending manual retry |
 | `H5` | MapReduce: Age bracket vs. balance | `hadoop/mapreduce/mr5_age_vs_balance.py` | **PARTIAL** | Local output verified; Docker cluster run pending manual retry |
-| `Q1` | Hive DB `banking_data` & `client_info` table | `hive/sql/official_hive_queries.sql` | **COMPLETE** | Verified `4,521` rows in `bank-hiveserver2` |
-| `Q2` | Basic count & sample rows | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` |
-| `Q3` | Filter married clients with personal loan | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` |
-| `Q4` | Top 10 clients by balance | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`71,188` max) |
-| `Q5` | Average age by `job` | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`retired: 61.87`) |
-| `Q6` | Defaulted clients by `education` | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`secondary: 46`) |
-| `Q7` | Top 5 jobs by avg balance & subscription % | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`retired: 23.48%`) |
-| `Q8` | Month with most contacts & success rate | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`may: 1398, 6.65%`) |
-| `Q9` | Correlation between `age` and `balance` | `hive/sql/official_hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`0.0838`) |
-| `Q10` | Year-over-year contact trends | `hive/sql/official_hive_queries.sql` | **BLOCKED** | `bank.csv` has no `year` column (`day` and `month` only) |
-| `Q11` | Yearly balance anomalies by education | `hive/sql/official_hive_queries.sql` | **BLOCKED** | `bank.csv` has no `year` column |
-| `Q12` | Subscription rate by `poutcome` | `hive/sql/official_hive_queries.sql` | **NOT VERIFIED** | Pending manual Beeline run after transient Tez DNS error |
-| `Q13` | Average contact duration by `y` | `hive/sql/official_hive_queries.sql` | **NOT VERIFIED** | Pending manual Beeline run |
+| `Q1` | Hive DB `banking_data` & `client_info` table | `hive/sql/hive_queries.sql` | **COMPLETE** | Verified `4,521` rows in `bank-hiveserver2` |
+| `Q2` | Basic count & sample rows | `hive/sql/hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` |
+| `Q3` | Filter married clients with personal loan | `hive/sql/hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` |
+| `Q4` | Top 10 clients by balance | `hive/sql/hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`71,188` max) |
+| `Q5` | Average age by `job` | `hive/sql/hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`retired: 61.87`) |
+| `Q6` | Defaulted clients by `education` | `hive/sql/hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`secondary: 46`) |
+| `Q7` | Top 5 jobs by avg balance & subscription % | `hive/sql/hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`retired: 23.48%`) |
+| `Q8` | Month with most contacts & success rate | `hive/sql/hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`may: 1398, 6.65%`) |
+| `Q9` | Correlation between `age` and `balance` | `hive/sql/hive_queries.sql` | **COMPLETE** | `hive/outputs/hive_batch_a_results.txt` (`0.0838`) |
+| `Q10` | Year-over-year contact trends | `hive/sql/hive_queries.sql` | **BLOCKED** | `bank.csv` has no `year` column (`day` and `month` only) |
+| `Q11` | Yearly balance anomalies by education | `hive/sql/hive_queries.sql` | **BLOCKED** | `bank.csv` has no `year` column |
+| `Q12` | Subscription rate by `poutcome` | `hive/sql/hive_queries.sql` | **NOT VERIFIED** | Pending manual Beeline run after transient Tez DNS error |
+| `Q13` | Average contact duration by `y` | `hive/sql/hive_queries.sql` | **NOT VERIFIED** | Pending manual Beeline run |
 
 ## Part 2: Spark EDA (`E1`–`E18`)
 
 | ID | Requirement | File / Section | Status | Evidence / Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| `E1`–`E18` | All 18 Spark EDA requirements (schema, `balance > 1000`, `quarter`, `job` avg/median, marital counts, `age_group` UDF, education %, top 3 default jobs, string ops, job bar chart, peak month, avg duration, `age`-`balance` corr, credit default proportion/chart, contact success, Spark SQL temp view, duration leakage note, findings) | `spark/notebooks/banking_spark_eda.ipynb` (`46` cells), `spark/scripts/official_spark_eda_tasks.py` | **COMPLETE** | `spark/outputs/01..06_*.png`, `spark/outputs/official_eda_results.txt`, `documentation/eda_findings.md` |
+| `E1`–`E18` | All 18 Spark EDA requirements (schema, `balance > 1000`, `quarter`, `job` avg/median, marital counts, `age_group` UDF, education %, top 3 default jobs, string ops, job bar chart, peak month, avg duration, `age`-`balance` corr, credit default proportion/chart, contact success, Spark SQL temp view, duration leakage note, findings) | `spark/notebooks/banking_spark_eda.ipynb` (`46` cells), `spark/scripts/spark_eda_tasks.py` | **COMPLETE** | `spark/outputs/01..06_*.png`, `spark/outputs/eda_results.txt`, `documentation/eda_findings.md` |
 
 ## Part 3: Spark ML (`M1`–`M14`)
 
@@ -51,9 +51,9 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `P1`–`P4` | Load dataset, inspect rows, `repartition(4)`/`(8)`, `coalesce(2)` | `data_parallelism_experiment.ipynb`, `partition_analysis.py` | **COMPLETE** | `parallelism/outputs/partition_distribution.csv` |
 | `P5`–`P6` | Parallel avg balance by `job` & physical plan inspection | `partition_analysis.py`, `data_parallelism_experiment.ipynb` | **COMPLETE** | `parallelism/outputs/physical_plan.txt` |
-| `P7` | Top 5 age groups by loan counts | `official_parallelism_tasks.py` | **PARTIAL** | `30-39: 1237`; `bank.csv` has binary `housing`/`loan` flags, not numeric loan amounts |
+| `P7` | Top 5 age groups by loan counts | `parallelism_tasks.py` | **PARTIAL** | `30-39: 1237`; `bank.csv` has binary `housing`/`loan` flags, not numeric loan amounts |
 | `P8`–`P9` | `repartition` vs. `coalesce` vs. cached timing benchmarks | `performance_comparison.py` | **COMPLETE** | `parallelism/outputs/performance_comparison.csv` |
-| `P10`–`P12` | Partitioned LR (`ROC-AUC = 0.7130`), `psutil` monitoring, `ThreadPoolExecutor` scheduling | `official_parallelism_tasks.py`, `data_parallelism_experiment.ipynb` | **COMPLETE** | `parallelism/outputs/resource_monitoring.csv`, `official_parallelism_results.txt` |
+| `P10`–`P12` | Partitioned LR (`ROC-AUC = 0.7130`), `psutil` monitoring, `ThreadPoolExecutor` scheduling | `parallelism_tasks.py`, `data_parallelism_experiment.ipynb` | **COMPLETE** | `parallelism/outputs/resource_monitoring.csv`, `parallelism_results.txt` |
 
 ## Part 5: Real-Time Streaming (`S1`–`S12`)
 

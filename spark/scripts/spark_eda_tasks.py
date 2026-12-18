@@ -158,7 +158,7 @@ def main() -> int:
         plt.close()
 
         result_text = "\n\n".join(report_lines)
-        (out_dir / "official_eda_results.txt").write_text(result_text, encoding="utf-8")
+        (out_dir / "eda_results.txt").write_text(result_text, encoding="utf-8")
         print(result_text)
         return 0
     finally:

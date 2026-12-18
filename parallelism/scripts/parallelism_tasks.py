@@ -123,7 +123,7 @@ def main() -> int:
             f"3. Partitioned Logistic Regression (4 train partitions, 2 test partitions) ROC-AUC: {auc_val:.4f}",
             "4. Resource Monitoring (psutil):\n" + mon_df.to_string(index=False),
         ])
-        (out_dir / "official_parallelism_results.txt").write_text(summary_txt, encoding="utf-8")
+        (out_dir / "parallelism_results.txt").write_text(summary_txt, encoding="utf-8")
         print(summary_txt)
         return 0
     finally:

@@ -32,7 +32,7 @@ docker exec bank-hiveserver2 beeline -u "jdbc:hive2://localhost:10000" -f /tmp/q
 
 ```powershell
 X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\spark\notebooks\banking_spark_eda.ipynb --ExecutePreprocessor.kernel_name=banking_venv_x
-X:\.venv\Scripts\python.exe X:\spark\scripts\official_spark_eda_tasks.py
+X:\.venv\Scripts\python.exe X:\spark\scripts\spark_eda_tasks.py
 ```
 
 ### Part 3 — Spark ML
@@ -50,7 +50,7 @@ docker run --rm -v "C:\Almabetter\Projects\Financial Forecasting Frontier:/works
 ```powershell
 X:\.venv\Scripts\python.exe X:\parallelism\scripts\partition_analysis.py
 X:\.venv\Scripts\python.exe X:\parallelism\scripts\performance_comparison.py
-X:\.venv\Scripts\python.exe X:\parallelism\scripts\official_parallelism_tasks.py
+X:\.venv\Scripts\python.exe X:\parallelism\scripts\parallelism_tasks.py
 X:\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace X:\parallelism\notebooks\data_parallelism_experiment.ipynb --ExecutePreprocessor.kernel_name=banking_venv_x
 ```
 

@@ -17,7 +17,7 @@ Retail banks run direct marketing campaigns to promote term-deposit subscription
 ## 3. Five Project Parts (Official Order)
 
 1. **Part 1 — Hadoop and Hive:** HDFS ingestion (`/banking_project/raw/bank.csv`), five Python MapReduce jobs (`H1`–`H5`), and HiveQL analytics on `banking_data.client_info` (`Q1`–`Q13`).
-2. **Part 2 — Spark EDA:** Distributed exploratory analysis (`banking_spark_eda.ipynb`, `46` cells) and supplementary PySpark tasks (`official_spark_eda_tasks.py`) producing six charts in `spark/outputs/`.
+2. **Part 2 — Spark EDA:** Distributed exploratory analysis (`banking_spark_eda.ipynb`, `46` cells) and supplementary PySpark tasks (`spark_eda_tasks.py`) producing six charts in `spark/outputs/`.
 3. **Part 3 — Spark ML:** Leakage-safe preprocessing, Mann-Whitney U testing, 3-fold `CrossValidator` tuning across Logistic Regression, Decision Tree, and Random Forest (`banking_ml.ipynb`, `45` cells), and `22`-stage `PipelineModel` persistence in Docker (`predict_customer.py`).
 4. **Part 4 — Data Parallelism:** Partition distribution, physical plan inspection, `repartition` vs. `coalesce` benchmarks, partitioned Logistic Regression, and `psutil` CPU/memory monitoring (`data_parallelism_experiment.ipynb`, `9` cells).
 5. **Part 5 — Real-Time Streaming:** Chunked `bank.csv` streaming (`bank_chunk_stream_simulator.py`, `streaming_processor.py`, `banking_streaming_demo.ipynb`, `12` cells) with `10s`/`1m` windows, `30s` watermarking, late-event dropping, and live `22`-stage ML scoring in Linux Docker.
@@ -35,7 +35,7 @@ Retail banks run direct marketing campaigns to promote term-deposit subscription
 ```mermaid
 flowchart TB
     Data["data/raw/bank.csv<br/>(4,521 rows x 17 cols)"] --> P1["Part 1: Hadoop & Hive<br/>HDFS + mr1..mr5.py + HiveQL"]
-    Data --> P2["Part 2: Spark EDA<br/>banking_spark_eda.ipynb + official_spark_eda_tasks.py"]
+    Data --> P2["Part 2: Spark EDA<br/>banking_spark_eda.ipynb + spark_eda_tasks.py"]
     Data --> P3["Part 3: Spark ML<br/>banking_ml.ipynb -> 22-stage spark_pipeline_model"]
     Data --> P4["Part 4: Data Parallelism<br/>data_parallelism_experiment.ipynb + psutil monitoring"]
     Data --> P5["Part 5: Real-Time Streaming<br/>streaming_processor.py + banking_streaming_demo.ipynb"]
@@ -61,11 +61,11 @@ Financial Forecasting Frontier/
 ├── hive/
 │   ├── scripts/              # run_hive_queries.ps1
 │   ├── outputs/              # Verified Beeline query outputs
-│   └── sql/                  # create_database.sql, create_table.sql, official_hive_queries.sql
+│   └── sql/                  # create_database.sql, create_table.sql, hive_queries.sql
 ├── spark/
 │   ├── notebooks/            # banking_spark_eda.ipynb
-│   ├── scripts/              # spark_utils.py, inspect_bank_data.py, data_preprocessing.py, official_spark_eda_tasks.py
-│   └── outputs/              # 6 EDA PNGs & official_eda_results.txt
+│   ├── scripts/              # spark_utils.py, inspect_bank_data.py, data_preprocessing.py, spark_eda_tasks.py
+│   └── outputs/              # 6 EDA PNGs & eda_results.txt
 ├── machine_learning/
 │   ├── notebooks/            # banking_ml.ipynb
 │   ├── models/               # final_banking_model/ (spark_pipeline_model + metadata JSONs)
@@ -74,14 +74,13 @@ Financial Forecasting Frontier/
 │   └── predict_customer.py
 ├── parallelism/
 │   ├── notebooks/            # data_parallelism_experiment.ipynb
-│   ├── scripts/              # partition_analysis.py, performance_comparison.py, official_parallelism_tasks.py
+│   ├── scripts/              # partition_analysis.py, performance_comparison.py, parallelism_tasks.py
 │   └── outputs/              # partition_distribution.csv, performance_comparison.csv, resource_monitoring.csv
 ├── streaming/
 │   ├── notebooks/            # banking_streaming_demo.ipynb
 │   ├── scripts/              # bank_chunk_stream_simulator.py, streaming_processor.py, test_streaming.py
 │   └── outputs/              # Chunk aggregations, 10s/1m windows, predictions, anomalies CSVs
 ├── documentation/            # Capstone reports, architecture, audit, and execution guides
-└── presentation/             # presentation_outline.md, presentation_script.md
 ```
 
 ## 7. Environment Setup and Execution
@@ -127,12 +126,12 @@ See [Execution Guide](documentation/execution_guide.md) for module-by-module Win
 - [Part 4 — Data Parallelism (`data_parallelism_experiment.ipynb`, 12 cells)](parallelism/notebooks/data_parallelism_experiment.ipynb)
 - [Part 5 — Real-Time Streaming (`banking_streaming_demo.ipynb`, 17 cells)](streaming/notebooks/banking_streaming_demo.ipynb)
 
-### Final Submission DOCX Reports (`Final_Submission/`)
-- [Data Analysis and Management using Hadoop & Hive.docx](Final_Submission/Data%20Analysis%20and%20Management%20using%20Hadoop%20%26%20Hive.docx)
-- [Exploratory Data Analysis (EDA) with Spark.docx](Final_Submission/Exploratory%20Data%20Analysis%20%28EDA%29%20with%20Spark.docx)
-- [Predictive Modeling for Banking Trends.docx](Final_Submission/Predictive%20Modeling%20for%20Banking%20Trends.docx)
-- [Efficient Data Handling through Data Parallelism.docx](Final_Submission/Efficient%20Data%20Handling%20through%20Data%20Parallelism.docx)
-- [Real-Time Transaction Analysis.docx](Final_Submission/Real-Time%20Transaction%20Analysis.docx)
+### Final Submission DOCX Reports (`reports/`)
+- [Data Analysis and Management using Hadoop & Hive.docx](reports/Data%20Analysis%20and%20Management%20using%20Hadoop%20%26%20Hive.docx)
+- [Exploratory Data Analysis (EDA) with Spark.docx](reports/Exploratory%20Data%20Analysis%20%28EDA%29%20with%20Spark.docx)
+- [Predictive Modeling for Banking Trends.docx](reports/Predictive%20Modeling%20for%20Banking%20Trends.docx)
+- [Efficient Data Handling through Data Parallelism.docx](reports/Efficient%20Data%20Handling%20through%20Data%20Parallelism.docx)
+- [Real-Time Transaction Analysis.docx](reports/Real-Time%20Transaction%20Analysis.docx)
 
 ### Documentation Navigation
 
@@ -144,5 +143,5 @@ See [Execution Guide](documentation/execution_guide.md) for module-by-module Win
 - [Model Interpretation](documentation/model_interpretation.md)
 - [Streaming Results](documentation/streaming_results.md)
 - [Known Limitations](documentation/limitations.md)
-- [Official Requirement Gap Audit](documentation/official_requirement_gap_audit.md)
+- [Official Requirement Gap Audit](documentation/requirement_gap_audit.md)
 - [Reflective Summary](documentation/reflective_summary.md)

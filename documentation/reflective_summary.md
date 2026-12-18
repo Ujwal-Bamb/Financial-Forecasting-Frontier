@@ -35,7 +35,7 @@ See [System Architecture](architecture.md) for the Mermaid architecture diagram 
 
 ## 6. Spark EDA Findings
 
-Executed in `spark/notebooks/banking_spark_eda.ipynb` (`46` cells) and `spark/scripts/official_spark_eda_tasks.py` (`documentation/eda_findings.md`, 6 charts in `spark/outputs/`):
+Executed in `spark/notebooks/banking_spark_eda.ipynb` (`46` cells) and `spark/scripts/spark_eda_tasks.py` (`documentation/eda_findings.md`, 6 charts in `spark/outputs/`):
 - `poutcome = success` converts at `64.34%` vs. `9.10%` for `unknown`.
 - `retired` (`23.48%`) and `student` (`22.62%`) convert highest; `blue-collar` (`7.29%`) lowest.
 - `1,481 / 4,521` clients have `balance > 1,000`; `corr(age, balance) = 0.0838`.
@@ -53,7 +53,7 @@ Executed in `machine_learning/notebooks/banking_ml.ipynb` (`45` cells, `15` code
 
 ## 8. Data Parallelism Implementation and Results
 
-Executed in `parallelism/scripts/partition_analysis.py`, `performance_comparison.py`, `official_parallelism_tasks.py`, and `data_parallelism_experiment.ipynb` (`9` cells, `local[*]`):
+Executed in `parallelism/scripts/partition_analysis.py`, `performance_comparison.py`, `parallelism_tasks.py`, and `data_parallelism_experiment.ipynb` (`9` cells, `local[*]`):
 - `initial=1 (4,521)`, `repartition(4)`, `repartition(8)`, `coalesce(2)`.
 - `repartition_1` median `0.9698s` vs. `repartition_8` `4.7435s` (over-partitioning overhead on a 367 KB dataset); `coalesce_8_to_2_cached` `0.4422s`.
 - Partitioned Logistic Regression `ROC-AUC = 0.7130`; `psutil` CPU/memory logged in `parallelism/outputs/resource_monitoring.csv`.
@@ -88,10 +88,10 @@ Standardized on sequential CSV chunks of `bank.csv` (`300` rows with simulated `
 
 ## 15. Canonical Notebooks and Scripts
 
-- **Part 1 (Hadoop & Hive):** `hadoop/mapreduce/mr1..mr5.py`, `hive/sql/official_hive_queries.sql`
-- **Part 2 (Spark EDA):** `spark/notebooks/banking_spark_eda.ipynb`, `spark/scripts/official_spark_eda_tasks.py`
+- **Part 1 (Hadoop & Hive):** `hadoop/mapreduce/mr1..mr5.py`, `hive/sql/hive_queries.sql`
+- **Part 2 (Spark EDA):** `spark/notebooks/banking_spark_eda.ipynb`, `spark/scripts/spark_eda_tasks.py`
 - **Part 3 (Spark ML):** `machine_learning/notebooks/banking_ml.ipynb`, `machine_learning/scripts/train_and_persist_banking_model.py`, `machine_learning/predict_customer.py`
-- **Part 4 (Data Parallelism):** `parallelism/notebooks/data_parallelism_experiment.ipynb`, `parallelism/scripts/partition_analysis.py`, `parallelism/scripts/performance_comparison.py`, `parallelism/scripts/official_parallelism_tasks.py`
+- **Part 4 (Data Parallelism):** `parallelism/notebooks/data_parallelism_experiment.ipynb`, `parallelism/scripts/partition_analysis.py`, `parallelism/scripts/performance_comparison.py`, `parallelism/scripts/parallelism_tasks.py`
 - **Part 5 (Streaming):** `streaming/notebooks/banking_streaming_demo.ipynb`, `streaming/scripts/streaming_processor.py`, `streaming/scripts/bank_chunk_stream_simulator.py`, `streaming/scripts/test_streaming.py`
 
 ## 16. Manual Evidence and Links

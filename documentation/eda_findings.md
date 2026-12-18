@@ -1,7 +1,7 @@
 # Exploratory Data Analysis (EDA) Findings
 
 **Notebook:** `spark/notebooks/banking_spark_eda.ipynb`
-**Supplementary Script:** `spark/scripts/official_spark_eda_tasks.py` (`spark/outputs/official_eda_results.txt`)
+**Supplementary Script:** `spark/scripts/spark_eda_tasks.py` (`spark/outputs/eda_results.txt`)
 **Engine:** Apache Spark `4.3.0` (PySpark)
 **Dataset:** `data/raw/bank.csv` (4,521 rows x 17 columns; read from the validated local CSV path, as Phase 1 HDFS/Hive containers were not started)
 **Charts Directory:** `spark/outputs/`
@@ -58,7 +58,7 @@
 
 ---
 
-## 4. Official Supplementary Spark EDA Task Results (`official_spark_eda_tasks.py`)
+## 4. Official Supplementary Spark EDA Task Results (`spark_eda_tasks.py`)
 
 - **Clients with `balance > 1,000`:** `1,481 / 4,521`
 - **Quarter Distribution (all 12 months mapped):** `Q1` (`jan, feb, mar`): `419` | `Q2` (`apr, may, jun`): `2,222` | `Q3` (`jul, aug, sep`): `1,391` | `Q4` (`oct, nov, dec`): `489` (Total = `4,521`)
